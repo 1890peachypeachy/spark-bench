@@ -21,15 +21,16 @@ metric() { curl -s --max-time 3 "$1/metrics" | awk -v k="$2" '$1==k{print $2}'; 
 count() { local c; c=$(metric "$1" tensorfold:request_latency_seconds_count); echo "${c%.*}"; }
 say() { echo "$(date -Is) $*" | tee -a $LOG; }
 
-wait_idle() { # $1 minutes of no production traffic (production down counts as idle)
+wait_idle() { # $1 minutes of no production traffic (production down counts as idle); 1 when the STOP file appears
   local need=$(( $1 * 60 )) quiet=0 last=""
   while true; do
+    # checked first: with no wait between arms (need 0) the idle test below returns at once
+    [ -f $HC/STOP ] && { say "STOP file present"; return 1; }
     local c r; c=$(count "$PROD_URL"); r=$(metric "$PROD_URL" tensorfold:requests_running); r=${r%.*}
     if [ -z "$c" ]; then quiet=$((quiet + 30)); # server down: counts as idle
     elif [ "$c" = "$last" ] && [ "${r:-0}" = 0 ]; then quiet=$((quiet + 30)); else quiet=0; fi
     last=$c
     [ $quiet -ge $need ] && return 0
-    [ -f $HC/STOP ] && { say "STOP file present"; return 1; }
     sleep 30
   done
 }

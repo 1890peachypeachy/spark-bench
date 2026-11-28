@@ -14,6 +14,8 @@ HC=/var/tmp/ernie55/hillclimb/tf
 NAME=${1:?exp name}
 EXP=$HC/exps/$NAME.env
 [ -f "$EXP" ] || { echo "no $EXP" >&2; exit 2; }
+# STOP ends experiments: no new arm launches (a running chain then skips its remaining arms and restores production)
+[ -f $HC/STOP ] && { echo "STOP file present: not launching $NAME" >&2; exit 3; }
 BIN=/var/tmp/ernie55/bin/tensorfold-native
 PCG=6
 EXTRA_ENV=""
