@@ -4,7 +4,11 @@
 #   exps/<name>.env may set  BIN=<path to tensorfold-native on every node>  (default: production bin)
 #                            PCG=<prompt cache GiB> (default 6, the recipe's value)
 #                            EXTRA_ENV="K=V ..."  EXTRA_ARGS="--flag v ..."
-# Usage: launch_exp.sh <name>     (idle-gated: waits until :8888 has no running/waiting requests)
+# Isolated by default: the experiment serves on EXP_HOST:EXP_PORT (127.0.0.1:8899), reachable only on spark3, so live
+# agents (production :8888) can neither reach nor contaminate it. The Sparks hold one ERNIE copy, so production is down
+# while an experiment runs; the agents' configs fall back to their fallback_model then. EXP_HOST=0.0.0.0 EXP_PORT=8888
+# restores the old shared-port behaviour.
+# Usage: launch_exp.sh <name>     (gated: waits until production :8888 has no running/waiting requests)
 set -euo pipefail
 HC=/var/tmp/ernie55/hillclimb/tf
 NAME=${1:?exp name}
@@ -14,6 +18,8 @@ BIN=/var/tmp/ernie55/bin/tensorfold-native
 PCG=6
 EXTRA_ENV=""
 EXTRA_ARGS=""
+EXP_HOST=${EXP_HOST:-127.0.0.1}
+EXP_PORT=${EXP_PORT:-8899}
 # shellcheck disable=SC1090
 source "$EXP"
 mkdir -p $HC/logs
@@ -53,8 +59,8 @@ echo "ranks left: $n"
 [ $n -eq 0 ] || { echo "ranks did not stop" >&2; exit 5; }
 
 ENV_COMMON="LD_LIBRARY_PATH=/var/tmp/ernie55/lib NCCL_SOCKET_IFNAME=enp1s0f1np1 NCCL_IB_HCA=rocep1s0f1,roceP2p1s0f1 NCCL_IB_GID_INDEX=3 NCCL_IB_TC=106 NCCL_CROSS_NIC=1 NCCL_IB_MERGE_NICS=0 NCCL_IB_SUBNET_AWARE_ROUTING=1 NCCL_IB_SUBNET_PREFIX_LEN=24 NCCL_CUMEM_ENABLE=1 NCCL_IGNORE_CPU_AFFINITY=1 NCCL_IB_DISABLE=0 NCCL_RUNTIME_CONNECT=1 NCCL_P2P_DISABLE=1 NCCL_SHM_DISABLE=1 NCCL_ALGO=Ring NCCL_MIN_NCHANNELS=4 NCCL_MAX_NCHANNELS=4 TF_ROCE=1 TF_ROCE_HCA=rocep1s0f1,roceP2p1s0f1 TF_ROCE_GID_INDEX=3 $EXTRA_ENV"
-ARGS_COMMON="/var/tmp/models/ERNIE-5.5-Flash-Preview --backend cuda --host 0.0.0.0 --port 8888 --name GLM-5.3-Flash-EXL3 --context 262144 --thinking --prompt-cache-gib $PCG --tp 4 --master 10.73.0.3 --master-port 29688 $EXTRA_ARGS"
-echo "$(date -Is) exp=$NAME bin=$BIN md5=$md0" > $HC/logs/${NAME}.launch
+ARGS_COMMON="/var/tmp/models/ERNIE-5.5-Flash-Preview --backend cuda --host $EXP_HOST --port $EXP_PORT --name GLM-5.3-Flash-EXL3 --context 262144 --thinking --prompt-cache-gib $PCG --tp 4 --master 10.73.0.3 --master-port 29688 $EXTRA_ARGS"
+echo "$(date -Is) exp=$NAME bin=$BIN md5=$md0 url=http://$EXP_HOST:$EXP_PORT" > $HC/logs/${NAME}.launch
 echo "ENV: $ENV_COMMON" >> $HC/logs/${NAME}.launch
 echo "ARGS: $ARGS_COMMON" >> $HC/logs/${NAME}.launch
 
@@ -71,7 +77,7 @@ fi
 nohup env $ENV_COMMON $R0_PREFIX $BIN serve $ARGS_COMMON --rank 0 >$LOG 2>&1 </dev/null &
 echo "launched $NAME (rank-0 log $LOG)"
 for i in $(seq 1 240); do
-  if curl -fsS --max-time 2 http://127.0.0.1:8888/v1/models >/dev/null 2>&1; then
+  if curl -fsS --max-time 2 http://127.0.0.1:$EXP_PORT/v1/models >/dev/null 2>&1; then
     echo "READY after $((i*3))s"
     exit 0
   fi

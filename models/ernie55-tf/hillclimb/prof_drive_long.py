@@ -7,6 +7,7 @@ Requests sent: 1 + 4 + 1 + 4 + 4 = 14 (the chain's contamination check expects e
 """
 import concurrent.futures as cf
 import json
+import os
 import random
 import subprocess
 import sys
@@ -15,7 +16,7 @@ import urllib.request
 
 SESSION, OUT = sys.argv[1], sys.argv[2]
 CTX = int(sys.argv[3]) if len(sys.argv) > 3 else 64000
-URL = "http://127.0.0.1:8888/v1/chat/completions"
+URL = os.environ.get("EXP_URL", "http://127.0.0.1:8888").rstrip("/") + "/v1/chat/completions"
 MODEL = "GLM-5.3-Flash-EXL3"
 NSYS = "/usr/local/bin/nsys"
 WORDS = ("alpha river stone cloud ember quartz maple orbit cedar delta falcon harbor iris juniper kepler lumen "

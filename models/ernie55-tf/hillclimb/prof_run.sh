@@ -6,6 +6,7 @@
 set -uo pipefail
 HC=/var/tmp/ernie55/hillclimb/tf
 NAME=${1:?exp}
+export EXP_URL=${EXP_URL:-http://127.0.0.1:${EXP_PORT:-8899}}   # the isolated experiment server
 OUT=$HC/results/$NAME
 mkdir -p "$OUT"
 DRIVER=prof_drive.py

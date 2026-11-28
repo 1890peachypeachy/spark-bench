@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# One experiment, end to end, on spark3: launch (idle-gated) -> gates -> concurrency sweep -> long-context concurrency
+# One experiment, end to end, on spark3: launch (gated) -> gates -> concurrency sweep -> long-context concurrency
 # -> optional 66K cold/warm block. Each phase checks that the server finished exactly the requests the phase sent;
-# any foreign request (the lane's live agents) writes $OUT/contaminated.
+# any foreign request writes $OUT/contaminated (with the isolated experiment port that cannot happen; kept as a check).
 # Usage: run_exp.sh <name>   env: CONC (sweep levels, default 1,2,4,8; empty skips)  LONG (bench.py cold sizes, 12000)
 #        LONGCTX (long-context levels, default 2,4; empty skips)  LONGCTX_TOK (default 64000)  LONGCTX_REPS (default 2)
 #        SKIP_LAUNCH=1 benchmarks the lane already up;  SKIP_LONG=0 adds the w3 66K cold/warm block.
+#        EXP_URL (default http://127.0.0.1:${EXP_PORT:-8899}, the isolated experiment server launch_exp.sh starts)
+#        DRAFTAB=1: paired draft-staging phase (DRAFTAB_SEEDS fresh short-doc pairs + DRAFTAB_ORIG wave-6 pair repeats)
 set -uo pipefail
 HC=/var/tmp/ernie55/hillclimb/tf
 NAME=${1:?exp name}
@@ -12,8 +14,10 @@ OUT=$HC/results/$NAME
 mkdir -p "$OUT"
 rm -f "$OUT/contaminated"
 # an exp env file may pin its own phases (SKIP_LONG=0 adds the 66K cold/warm block, CONC/SHORTCTX/LONGCTX levels)
-eval "$(grep -E '^(SKIP_LONG|CONC|LONG|SHORTCTX|LONGCTX|LONGCTX_TOK|LONGCTX_REPS|PROBES|REPLAY)=' "$HC/exps/$NAME.env" 2>/dev/null)"
-metric() { curl -s --max-time 3 http://127.0.0.1:8888/metrics | awk -v k="$1" '$1==k{print $2}'; }
+eval "$(grep -E '^(SKIP_LONG|CONC|LONG|SHORTCTX|LONGCTX|LONGCTX_TOK|LONGCTX_REPS|PROBES|REPLAY|DRAFTAB|DRAFTAB_SEEDS|DRAFTAB_ORIG)=' "$HC/exps/$NAME.env" 2>/dev/null)"
+URL=${EXP_URL:-http://127.0.0.1:${EXP_PORT:-8899}}
+export EXP_URL=$URL
+metric() { curl -s --max-time 3 "$URL/metrics" | awk -v k="$1" '$1==k{print $2}'; }
 count() { local c; c=$(metric tensorfold:request_latency_seconds_count); echo "${c%.*}"; }
 running() { local r; r=$(metric tensorfold:requests_running); echo "${r%.*}"; }
 check() { # phase, requests the phase sent, server count before the phase
@@ -23,17 +27,17 @@ check() { # phase, requests the phase sent, server count before the phase
   else echo "clean $1: $d requests"; fi
 }
 {
-  echo "== $(date -Is) $NAME"
+  echo "== $(date -Is) $NAME ($URL)"
   if [ "${SKIP_LAUNCH:-0}" != 1 ]; then
     bash $HC/launch_exp.sh "$NAME" || { echo "LAUNCH_FAILED"; exit 1; }
   fi
   sleep 10
   echo "== gate"
-  python3 -I /var/tmp/ernie55/w3_bench.py --only gate > "$OUT/gate.txt" 2>&1; echo "gate rc=$?"; grep -E "GATE" "$OUT/gate.txt"
+  python3 -I $HC/w3_bench.py --only gate > "$OUT/gate.txt" 2>&1; echo "gate rc=$?"; grep -E "GATE" "$OUT/gate.txt"
   if [ -n "${CONC-1,2,4,8}" ]; then
     echo "== sweep"
     c0=$(count)
-    python3 -I $HC/bench.py --url http://127.0.0.1:8888 --model GLM-5.3-Flash-EXL3 --label "$NAME" \
+    python3 -I $HC/bench.py --url "$URL" --model GLM-5.3-Flash-EXL3 --label "$NAME" \
       --concurrency "${CONC:-1,2,4,8}" --max-tokens 384 --waves 2 --long "${LONG:-12000}" --out "$OUT/sweep.json" > "$OUT/sweep.log" 2>&1
     echo "sweep rc=$?"
     n=$(python3 -I -c "
@@ -51,7 +55,7 @@ print(n)")
     # the same fixed greedy harness at a short context: drafting and launch overhead dominate there
     echo "== shortctx"
     c0=$(count)
-    python3 -I $HC/longctx_conc.py --url http://127.0.0.1:8888 --model GLM-5.3-Flash-EXL3 --ctx 1500 --seed ernie55-short-v1 \
+    python3 -I $HC/longctx_conc.py --url "$URL" --model GLM-5.3-Flash-EXL3 --ctx 1500 --seed ernie55-short-v1 \
       --conc "${SHORTCTX:-2,4,8}" --max-tokens 384 --reps 2 --out "$OUT/shortctx.json" > "$OUT/shortctx.log" 2>&1
     echo "shortctx rc=$?"
     n=$(grep -o '"requests": [0-9]*' "$OUT/shortctx.log" | tail -1 | awk '{print $2}')
@@ -61,16 +65,33 @@ print(n)")
   if [ -n "${LONGCTX-2,4}" ]; then
     echo "== longctx"
     c0=$(count)
-    python3 -I $HC/longctx_conc.py --url http://127.0.0.1:8888 --model GLM-5.3-Flash-EXL3 --ctx "${LONGCTX_TOK:-64000}" \
+    python3 -I $HC/longctx_conc.py --url "$URL" --model GLM-5.3-Flash-EXL3 --ctx "${LONGCTX_TOK:-64000}" \
       --conc "${LONGCTX:-2,4}" --max-tokens 384 --reps "${LONGCTX_REPS:-2}" --out "$OUT/longctx.json" > "$OUT/longctx.log" 2>&1
     echo "longctx rc=$?"
     n=$(grep -o '"requests": [0-9]*' "$OUT/longctx.log" | tail -1 | awk '{print $2}')
     check longctx "${n:-0}" "$c0"
     grep -E '^\{' "$OUT/longctx.log" | cut -c1-230
   fi
+  if [ "${DRAFTAB:-0}" = 1 ]; then
+    # paired draft-staging test, c2 greedy essays, thinking on, the same pairs in every arm: DRAFTAB_SEEDS fresh
+    # short-doc pairs (dab-1..N) + DRAFTAB_ORIG repeats of the wave-6 shortctx pair (seed ernie55-short-v1, dab-o1..M),
+    # where x3's effect was seen. A stream whose draft acceptance collapses decodes at ~24 tok/s instead of ~36-42;
+    # dab_compare.py summarizes per arm and checks that the greedy text (sha) matches across arms.
+    echo "== draftab"
+    tags="$(seq -s ' ' 1 "${DRAFTAB_SEEDS:-10}") $(seq -s ' ' -f 'o%g' 1 "${DRAFTAB_ORIG:-4}")"
+    for t in $tags; do
+      case $t in o*) seed=ernie55-short-v1 ;; *) seed=ernie55-dab-$t ;; esac
+      c0=$(count)
+      python3 -I $HC/longctx_conc.py --url "$URL" --model GLM-5.3-Flash-EXL3 --ctx 1500 --seed "$seed" \
+        --conc 2 --max-tokens 384 --reps 1 --out "$OUT/dab-$t.json" > "$OUT/dab-$t.log" 2>&1
+      n=$(grep -o '"requests": [0-9]*' "$OUT/dab-$t.log" | tail -1 | awk '{print $2}')
+      check "draftab-$t" "${n:-0}" "$c0"
+      grep -E '"concurrency"|needle_ok' "$OUT/dab-$t.log" | cut -c1-200
+    done
+  fi
   if [ "${SKIP_LONG:-1}" != 1 ]; then
     echo "== long"
-    python3 -I /var/tmp/ernie55/w3_bench.py --only cold66k,warm450,warm3312 > "$OUT/long.txt" 2>&1; echo "long rc=$?"
+    python3 -I $HC/w3_bench.py --only cold66k,warm450,warm3312 > "$OUT/long.txt" 2>&1; echo "long rc=$?"
     grep -E "COLD|WARM" "$OUT/long.txt"
   fi
   if [ "${REPLAY:-0}" = 1 ]; then
@@ -85,7 +106,7 @@ print(n)")
         else m=$(ssh -o BatchMode=yes -o ConnectTimeout=5 $h "awk '/MemAvailable/{print \$2}' /proc/meminfo" 2>/dev/null); fi
         echo "$t $h ${m:-NA}"; done >> "$MEMLOG"; sleep 10; done ) &
     sampler=$!
-    timeout 3600 python3 -I $HC/agent_replay.py --url http://127.0.0.1:8888 --model GLM-5.3-Flash-EXL3 --out "$OUT/replay.json" > "$OUT/replay.log" 2>&1
+    timeout 3600 python3 -I $HC/agent_replay.py --url "$URL" --model GLM-5.3-Flash-EXL3 --out "$OUT/replay.json" > "$OUT/replay.log" 2>&1
     echo "replay rc=$?"
     kill $sampler 2>/dev/null; wait $sampler 2>/dev/null
     n=$(grep -o '"requests": [0-9]*' "$OUT/replay.log" | tail -1 | awk '{print $2}')
@@ -104,8 +125,8 @@ print('min MemAvailable GiB:', {h: round(min(v), 1) for h, v in m.items()})" "$M
     # correctness on the WARM server, after the whole workload (the PAD corruption seen in x0 try 1 needed a long
     # session: fresh servers passed). Any PAD reply or missing code writes $OUT/probe_fail.
     echo "== probes (warm server)"
-    timeout 900 python3 -I $HC/probe_mixed.py --out "$OUT/probe-mixed.json" > "$OUT/probe-mixed.log" 2>&1; echo "probe_mixed rc=$?"
-    timeout 600 python3 -I $HC/probe_concurrency.py --out "$OUT/probe-concurrency.json" > "$OUT/probe-concurrency.log" 2>&1; echo "probe_concurrency rc=$?"
+    timeout 900 python3 -I $HC/probe_mixed.py --url "$URL" --out "$OUT/probe-mixed.json" > "$OUT/probe-mixed.log" 2>&1; echo "probe_mixed rc=$?"
+    timeout 600 python3 -I $HC/probe_concurrency.py --url "$URL" --out "$OUT/probe-concurrency.json" > "$OUT/probe-concurrency.log" 2>&1; echo "probe_concurrency rc=$?"
     cat "$OUT/probe-mixed.log" "$OUT/probe-concurrency.log" | grep -E '^\{"(phase|mode)"' | cut -c1-260
     if grep -h -E '^\{"(phase|mode)"' "$OUT/probe-mixed.log" "$OUT/probe-concurrency.log" | grep -q -E '"pad": true|"pad": [1-9]|"pad_replies": [1-9]|"all3": [0-7],'; then
       echo "PROBE FAIL: PAD or missing codes on the warm server" | tee "$OUT/probe_fail"
