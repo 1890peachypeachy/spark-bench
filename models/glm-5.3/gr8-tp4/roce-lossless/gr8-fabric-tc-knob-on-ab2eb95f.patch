@@ -1,0 +1,70 @@
+From b33d4a99d5108cdf80deff931697e457688e1e73 Mon Sep 17 00:00:00 2001
+From: Victor Huang <victorhuang200@gmail.com>
+Date: Fri, 27 Nov 2026 22:34:40 -0800
+Subject: [PATCH] fabric: GR8_FABRIC_TC knob rebased onto v1.2.0 + attic
+ f5e0bdc4; knob tables regenerated
+
+---
+ docs/ENV.md             |  3 +++
+ engine/comms/fabric.cpp |  2 ++
+ knobs/runtime.yaml      | 10 ++++++++++
+ 3 files changed, 15 insertions(+)
+
+diff --git a/docs/ENV.md b/docs/ENV.md
+index c717b349..c57dbf12 100644
+--- a/docs/ENV.md
++++ b/docs/ENV.md
+@@ -167,6 +167,9 @@ Every rank of one engine must run the same value. The set ones that differ from
+ | `GR8_DTR_PF_KDA_COPY` | flag | `1` |  | Flash prefill makes exact FP8 copies of the KDA q, k and v trellis matrices for the prefill GEMMs. 0 = no copies. |
+ | `GR8_DTR_PF_SHARE_SUH` | flag | `0` |  | Flash prefill dense MLP: up reuses gate's rotated input instead of rotating with its own suh vector. |
+ | `GR8_FABRIC_POOL` | int | `0` | 0..65535 | EL6 (#154): build g6m4's fabrics and S2 control bootstrap from a g6::FabricPool group (mesh only, at least 2 ranks) and tear down the group's fabrics cleanly via Fabric::close() at exit. 0 = off (direct Fabric::init, unchanged), 1 = on with the default pool control port (18800), 1024..65535 = on with that explicit pool control port. |
++=======
++| `GR8_FABRIC_TC` | int | `0` | 0..255 | IP traffic class (the whole TOS byte, DSCP << 2 \| ECN) that the fabric's RC queue pairs send with. 0 leaves the traffic unmarked, as upstream does, so a switch that classifies by DSCP puts it in its best-effort queue. 106 is DSCP 26 plus ECT(0), the usual lossless-RoCE class. Set it on every rank alike, and only after the NICs (trust dscp, PFC on the matching priority) and the switch (DSCP 26 to a PFC-protected traffic class) are set up for it. |
++>>>>>>> theirs
+ | `GR8_FPF_ATTN_P1` | flag | `0` |  | Flash prefill attention runs the P1 bodies instead of the GEMM bodies. |
+ | `GR8_FPF_DSA_P1` | flag | `0` |  | Flash prefill DSA layers run the P1 bodies instead of the GEMM bodies. |
+ | `GR8_FPF_P1` | flag | `0` |  | Flash prefill runs the P1 bodies everywhere, the reference the GEMM bodies are checked against. |
+diff --git a/engine/comms/fabric.cpp b/engine/comms/fabric.cpp
+index f1cd037c..592496c9 100644
+--- a/engine/comms/fabric.cpp
++++ b/engine/comms/fabric.cpp
+@@ -591,6 +591,7 @@ void Fabric::init(const FabricConfig& cfg) {
+       at.max_dest_rd_atomic = 1; at.min_rnr_timer = 12;
+       at.ah_attr.is_global = 1; memcpy(at.ah_attr.grh.dgid.raw, pi.gid, 16); at.ah_attr.grh.sgid_index = R.di.gid_index;
+       at.ah_attr.grh.hop_limit = 64; at.ah_attr.port_num = 1;
++      at.ah_attr.grh.traffic_class = static_cast<uint8_t>(knob::fabric_tc());  // GR8_FABRIC_TC: DSCP/ECN marking for a lossless-RoCE switch queue (0 = unmarked)
+       FCHECK(ibv_modify_qp(q, &at, IBV_QP_STATE | IBV_QP_AV | IBV_QP_PATH_MTU | IBV_QP_DEST_QPN | IBV_QP_RQ_PSN | IBV_QP_MAX_DEST_RD_ATOMIC | IBV_QP_MIN_RNR_TIMER) == 0);
+       ibv_qp_attr as{}; as.qp_state = IBV_QPS_RTS; as.timeout = 14; as.retry_cnt = 7; as.rnr_retry = 7; as.sq_psn = mine.psn; as.max_rd_atomic = 1;
+       FCHECK(ibv_modify_qp(q, &as, IBV_QP_STATE | IBV_QP_TIMEOUT | IBV_QP_RETRY_CNT | IBV_QP_RNR_RETRY | IBV_QP_SQ_PSN | IBV_QP_MAX_QP_RD_ATOMIC) == 0);
+@@ -734,6 +735,7 @@ void Fabric::init(const FabricConfig& cfg) {
+     at.max_dest_rd_atomic = 1; at.min_rnr_timer = 12;
+     at.ah_attr.is_global = 1; memcpy(at.ah_attr.grh.dgid.raw, pi.gid, 16); at.ah_attr.grh.sgid_index = R.di.gid_index;
+     at.ah_attr.grh.hop_limit = 64; at.ah_attr.port_num = 1;
++    at.ah_attr.grh.traffic_class = static_cast<uint8_t>(knob::fabric_tc());  // GR8_FABRIC_TC (see the other QP site)
+     FCHECK(ibv_modify_qp(q, &at, IBV_QP_STATE | IBV_QP_AV | IBV_QP_PATH_MTU | IBV_QP_DEST_QPN | IBV_QP_RQ_PSN | IBV_QP_MAX_DEST_RD_ATOMIC | IBV_QP_MIN_RNR_TIMER) == 0);
+     ibv_qp_attr as{}; as.qp_state = IBV_QPS_RTS; as.timeout = 14; as.retry_cnt = 7; as.rnr_retry = 7; as.sq_psn = mine[k * nr + p].psn; as.max_rd_atomic = 1;
+     FCHECK(ibv_modify_qp(q, &as, IBV_QP_STATE | IBV_QP_TIMEOUT | IBV_QP_RETRY_CNT | IBV_QP_RNR_RETRY | IBV_QP_SQ_PSN | IBV_QP_MAX_QP_RD_ATOMIC) == 0);
+diff --git a/knobs/runtime.yaml b/knobs/runtime.yaml
+index df6f5623..1104a09b 100644
+--- a/knobs/runtime.yaml
++++ b/knobs/runtime.yaml
+@@ -83,6 +83,16 @@ knobs:
+       EL6 (#154): build g6m4's fabrics and S2 control bootstrap from a g6::FabricPool group (mesh only, at least 2 ranks)
+       and tear down the group's fabrics cleanly via Fabric::close() at exit. 0 = off (direct Fabric::init, unchanged),
+       1 = on with the default pool control port (18800), 1024..65535 = on with that explicit pool control port.
++  GR8_FABRIC_TC:
++    scope: agree
++    kind: int
++    default: "0"
++    values: "0..255"
++    doc: >-
++      IP traffic class (the whole TOS byte, DSCP << 2 | ECN) that the fabric's RC queue pairs send with. 0 leaves the
++      traffic unmarked, as upstream does, so a switch that classifies by DSCP puts it in its best-effort queue. 106 is
++      DSCP 26 plus ECT(0), the usual lossless-RoCE class. Set it on every rank alike, and only after the NICs
++      (trust dscp, PFC on the matching priority) and the switch (DSCP 26 to a PFC-protected traffic class) are set up for it.
+   GR8_GEN_CACHE:
+     scope: local
+     kind: path
+-- 
+2.50.1 (Apple Git-155)
+
