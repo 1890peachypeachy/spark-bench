@@ -65,7 +65,8 @@ ssh -o BatchMode=yes spark@10.73.0.1  "nohup env $ENV_COMMON $BIN serve $ARGS_CO
 R0_PREFIX=""
 if [ "${PROFILE:-0}" = 1 ]; then
   /usr/local/bin/nsys shutdown --session=tfprof >/dev/null 2>&1 || true
-  R0_PREFIX="/usr/local/bin/nsys launch --session-new=tfprof --trace=cuda,nvtx,osrt --cuda-graph-trace=node --sample=none --cpuctxsw=none"
+  # nsys >= 2021.5: --sample / --cpuctxsw are `nsys start` switches (prof_drive*.py passes them), not `launch` ones
+  R0_PREFIX="/usr/local/bin/nsys launch --session-new=tfprof --trace=cuda,nvtx,osrt --cuda-graph-trace=node"
 fi
 nohup env $ENV_COMMON $R0_PREFIX $BIN serve $ARGS_COMMON --rank 0 >$LOG 2>&1 </dev/null &
 echo "launched $NAME (rank-0 log $LOG)"

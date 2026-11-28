@@ -38,7 +38,8 @@ def tag():
 
 
 def phase(name, fn):
-    subprocess.run([NSYS, "start", f"--session={SESSION}", f"--output={OUT}/prof_{name}", "--force-overwrite=true"], check=True)
+    subprocess.run([NSYS, "start", f"--session={SESSION}", f"--output={OUT}/prof_{name}", "--force-overwrite=true",
+                    "--sample=none", "--cpuctxsw=none"], check=True)
     t0 = time.time()
     fn()
     dt = time.time() - t0
