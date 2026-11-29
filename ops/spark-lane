@@ -539,6 +539,10 @@ lane_nodes() {
   esac
 }
 
+# Lanes small enough to share spark1/spark2 with Imagination Studio (owner, 2026-11-29: "the only one that
+# can really run tp4 with imagination studio is Ernie. Or inkling small 2"). ERNIE+Studio co-tenancy was
+# verified 2026-11-26 (Ming-Image 0.2 on both nodes beside ernie55-tp4). Everything else is exclusive.
+lane_cotenants() { case "$1" in studio-12|studio-2) echo "ernie55-tf4 inkling2-tp4" ;; *) echo "" ;; esac; }
 lane_endpoint() { case "$1" in comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2|inkling2-tp4|ernie55-tf4) echo "$GLM53_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
 lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2|inkling2-tp4|ernie55-tf4) echo "$GLM53_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
 
@@ -578,8 +582,8 @@ lane_label() {
     glm53-tp4-ablit) echo "GLM-5.3-Flash · TensorFold TP4 · EXL3 4bpw ABLITERATED (ABLIT=1)";;
     glm53-tf2)       echo "GLM-5.3-Flash · TensorFold TP2 · EXL3 (2 nodes)";;
     glm53-gr8)       echo "GLM-5.3 · gr8 v3.2.1 engine · exlr8 bit280 2.80bpw · TP4 · ctx 1M, 8 chats (EXCLUSIVE, kindlingai v1.1.1 a3f44a0)";;
-    ernie55-tf4)     echo "ERNIE-5.5-Flash-Preview · TensorFold-native TP4 · SM121a MMA + FlashIndexer + DSpark · ctx 256k, 6 GiB prompt cache, 4 pooled slots (host procs, 1890peachypeachy/TensorFold@feat/ernie55)";;
-    inkling2-tp4)    echo "Inkling-2-Small · TensorFold-native TP4 · DSpark + vision · ctx 256k, 4 streams (host procs, EXCLUSIVE, swbiggart v0.3)";;
+    ernie55-tf4)     echo "ERNIE-5.5-Flash-Preview · TensorFold-native TP4 · SM121a MMA + FlashIndexer + DSpark · ctx 256k, 6 GiB prompt cache, 4 pooled slots · co-tenants with Imagination Studio (host procs, 1890peachypeachy/TensorFold@feat/ernie55)";;
+    inkling2-tp4)    echo "Inkling-2-Small · TensorFold-native TP4 · DSpark + vision · ctx 256k, 4 streams · co-tenants with Imagination Studio (host procs, swbiggart v0.3)";;
     comfy-engine)    echo "ComfyUI · music/image/design/video · spark2 alone";;
     *)               echo "$1";;
   esac
@@ -700,8 +704,10 @@ occupancy_conflict() {
     occ="$(node_occupants "$n")"
     # Report every OTHER tenant on the node, not just the top-precedence one.
     local other rest=""
+    local cot; cot=" $(lane_cotenants "$lane") "
     for other in $occ; do
       [[ "$other" == "$lane" ]] && continue
+      [[ "$cot" == *" $other "* ]] && continue          # designed co-tenancy: small lane + Studio
       # Designed co-tenancy: Studios ComfyUI (memory-capped, guarded) shares nodes with the TF4 lanes.
       rest="${rest:+$rest,}$other"
     done
@@ -922,11 +928,12 @@ studio_12_up() {
     ok "leader up (HTTP 200)"
   fi
 
-  step "worker free" "$STUDIO_WORKER_NODE must not be held by an LLM lane (Studio + a model share its GPU)"
-  local occ o blockers=""
+  step "worker free" "$STUDIO_WORKER_NODE must be free or held only by a small co-tenant lane (ernie55-tf4, inkling2-tp4)"
+  local occ o blockers="" cot; cot=" $(lane_cotenants "$lane") "
   occ="$(node_occupants "$STUDIO_WORKER_NODE")"
   for o in $occ; do
-    case "$o" in llm-lane-unknown) ;; *) blockers="${blockers:+$blockers }$o" ;; esac
+    if [[ "$cot" == *" $o "* ]]; then info "$o shares $STUDIO_WORKER_NODE — allowed (small enough to leave Studio its memory)"
+    else case "$o" in llm-lane-unknown) ;; *) blockers="${blockers:+$blockers }$o" ;; esac; fi
   done
   if [[ -n "$blockers" ]]; then
     if [[ -n "$DRY" ]]; then
@@ -2322,7 +2329,7 @@ lanes:
   glm53-tp4-ablit   spark1-4      GLM-5.3-Flash TP4       -> $GLM53_ENDPOINT  (TensorFold, Ablit weights, thinking max)
   glm53-gr8         spark1-4      GLM-5.3 full TP4        -> $GLM53_ENDPOINT  (gr8 v3.2.1 bit280, ctx 1M, 8 chats, thinking always on, EXCLUSIVE)
   glm53-tf2         spark3,4      GLM-5.3-Flash EXL3 TP2  -> $GLM53_ENDPOINT  (TensorFold engine)
-  studio-12         spark1,2      Imagination Studio: spark2 leader + spark1 worker -> $STUDIO_URL
+  studio-12         spark1,2      Imagination Studio: spark2 leader + spark1 worker -> $STUDIO_URL  (co-tenant OK with ernie55-tf4 / inkling2-tp4 only)
                                   down = stop the spark1 worker only (spark2 keeps running)
   studio-2          spark2        Imagination Studio alone on spark2 -> $STUDIO_URL
                                   down = stop the whole Studio (leader, managed ComfyUI, Agent-room proxy); frees spark2
