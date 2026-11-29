@@ -11,7 +11,9 @@ OUT=$HC/results/$NAME
 mkdir -p "$OUT"
 DRIVER=prof_drive.py
 PHASES="dec1 dec4 pre16k"
-eval "$(grep -E '^(DRIVER|PHASES|EXP_N)=' "$HC/exps/$NAME.env")"
+eval "$(grep -E '^(DRIVER|PHASES|EXP_N|PROF_SAMPLE|PROF_CTXSW|PROF_BACKTRACE)=' "$HC/exps/$NAME.env")"
+# CPU sampling (nsys start): PROF_SAMPLE=process-tree PROF_CTXSW=process-tree PROF_BACKTRACE=dwarf|fp (default: none)
+export PROF_SAMPLE="${PROF_SAMPLE:-none}" PROF_CTXSW="${PROF_CTXSW:-none}" PROF_BACKTRACE="${PROF_BACKTRACE:-}"
 {
   echo "== $(date -Is) $NAME (profile: $DRIVER, phases $PHASES)"
   bash $HC/launch_exp.sh "$NAME" || { echo LAUNCH_FAILED; exit 1; }
