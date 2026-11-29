@@ -1,0 +1,114 @@
+{
+ "qa": {
+  "mul": {
+   "ok": true,
+   "text": "391",
+   "reasoning": 13,
+   "finish": "stop",
+   "n": 16
+  },
+  "mul2": {
+   "ok": true,
+   "text": "1111111101",
+   "reasoning": 62,
+   "finish": "stop",
+   "n": 68
+  },
+  "sqrt": {
+   "ok": true,
+   "text": "42",
+   "reasoning": 24,
+   "finish": "stop",
+   "n": 27
+  },
+  "capital": {
+   "ok": true,
+   "text": "Canberra",
+   "reasoning": 16,
+   "finish": "stop",
+   "n": 20
+  },
+  "tungsten": {
+   "ok": true,
+   "text": "W",
+   "reasoning": 16,
+   "finish": "stop",
+   "n": 19
+  },
+  "ww2": {
+   "ok": true,
+   "text": "1945",
+   "reasoning": 16,
+   "finish": "stop",
+   "n": 20
+  },
+  "syllog": {
+   "ok": true,
+   "text": "Yes.",
+   "reasoning": 45,
+   "finish": "stop",
+   "n": 49
+  },
+  "batball": {
+   "ok": true,
+   "text": "5",
+   "reasoning": 25,
+   "finish": "stop",
+   "n": 28
+  },
+  "straw": {
+   "ok": true,
+   "text": "3",
+   "reasoning": 94,
+   "finish": "stop",
+   "n": 97
+  },
+  "pct": {
+   "ok": true,
+   "text": "36",
+   "reasoning": 26,
+   "finish": "stop",
+   "n": 29
+  },
+  "prime": {
+   "ok": true,
+   "text": "97",
+   "reasoning": 59,
+   "finish": "stop",
+   "n": 62
+  },
+  "days": {
+   "ok": true,
+   "text": "Friday",
+   "reasoning": 30,
+   "finish": "stop",
+   "n": 33
+  }
+ },
+ "code": {
+  "is_prime": {
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n in (2, 3):\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+   "reasoning": 59,
+   "finish": "stop",
+   "n": 166
+  },
+  "fib": {
+   "ok": true,
+   "text": "```python\ndef fib(n):\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+   "reasoning": 65,
+   "finish": "stop",
+   "n": 125
+  },
+  "rev_words": {
+   "ok": true,
+   "text": "```python\ndef rev_words(s):\n    return ' '.join(reversed(s.split()))\n```",
+   "reasoning": 72,
+   "finish": "stop",
+   "n": 93
+  }
+ },
+ "open": {},
+ "toks": 852,
+ "secs": 9.888829708099365
+}

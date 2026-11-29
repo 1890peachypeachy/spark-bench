@@ -1,0 +1,114 @@
+{
+ "qa": {
+  "mul": {
+   "ok": true,
+   "text": "391",
+   "reasoning": 17,
+   "finish": "stop",
+   "n": 20
+  },
+  "mul2": {
+   "ok": true,
+   "text": "1111111101",
+   "reasoning": 53,
+   "finish": "stop",
+   "n": 59
+  },
+  "sqrt": {
+   "ok": true,
+   "text": "42",
+   "reasoning": 19,
+   "finish": "stop",
+   "n": 22
+  },
+  "capital": {
+   "ok": true,
+   "text": "Canberra",
+   "reasoning": 23,
+   "finish": "stop",
+   "n": 27
+  },
+  "tungsten": {
+   "ok": true,
+   "text": "W",
+   "reasoning": 10,
+   "finish": "stop",
+   "n": 13
+  },
+  "ww2": {
+   "ok": true,
+   "text": "1945",
+   "reasoning": 15,
+   "finish": "stop",
+   "n": 19
+  },
+  "syllog": {
+   "ok": true,
+   "text": "Yes.",
+   "reasoning": 46,
+   "finish": "stop",
+   "n": 50
+  },
+  "batball": {
+   "ok": true,
+   "text": "5",
+   "reasoning": 27,
+   "finish": "stop",
+   "n": 30
+  },
+  "straw": {
+   "ok": true,
+   "text": "3",
+   "reasoning": 77,
+   "finish": "stop",
+   "n": 80
+  },
+  "pct": {
+   "ok": true,
+   "text": "36",
+   "reasoning": 19,
+   "finish": "stop",
+   "n": 22
+  },
+  "prime": {
+   "ok": true,
+   "text": "97",
+   "reasoning": 65,
+   "finish": "stop",
+   "n": 68
+  },
+  "days": {
+   "ok": true,
+   "text": "Friday",
+   "reasoning": 41,
+   "finish": "stop",
+   "n": 44
+  }
+ },
+ "code": {
+  "is_prime": {
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n```",
+   "reasoning": 38,
+   "finish": "stop",
+   "n": 114
+  },
+  "fib": {
+   "ok": true,
+   "text": "```python\ndef fib(n):\n    if n < 0:\n        raise ValueError\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+   "reasoning": 55,
+   "finish": "stop",
+   "n": 109
+  },
+  "rev_words": {
+   "ok": true,
+   "text": "```python\ndef rev_words(s):\n    return ' '.join(s.split()[::-1])\n```",
+   "reasoning": 191,
+   "finish": "stop",
+   "n": 213
+  }
+ },
+ "open": {},
+ "toks": 890,
+ "secs": 6.744899272918701
+}

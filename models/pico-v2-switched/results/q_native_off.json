@@ -1,0 +1,147 @@
+{
+ "qa": {
+  "mul": {
+   "ok": true,
+   "text": "391",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "mul2": {
+   "ok": true,
+   "text": "1111111101",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 5
+  },
+  "sqrt": {
+   "ok": true,
+   "text": "42",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "capital": {
+   "ok": true,
+   "text": "Canberra",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 3
+  },
+  "tungsten": {
+   "ok": true,
+   "text": "W",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "ww2": {
+   "ok": true,
+   "text": "1945",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 3
+  },
+  "syllog": {
+   "ok": true,
+   "text": "Yes",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "batball": {
+   "ok": true,
+   "text": "5",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "straw": {
+   "ok": true,
+   "text": "3",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "pct": {
+   "ok": true,
+   "text": "36",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "prime": {
+   "ok": true,
+   "text": "97",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  },
+  "days": {
+   "ok": true,
+   "text": "Friday",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 2
+  }
+ },
+ "code": {
+  "is_prime": {
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n < 4:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 103
+  },
+  "fib": {
+   "ok": true,
+   "text": "```python\ndef fib(n):\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 59
+  },
+  "rev_words": {
+   "ok": true,
+   "text": "```python\ndef rev_words(s):\n    return ' '.join(s.split()[::-1])\n```",
+   "reasoning": 0,
+   "finish": "stop",
+   "n": 21
+  }
+ },
+ "open": {
+  "0": {
+   "text": "# The TCP Three-Way Handshake\n\nThe TCP three-way handshake is the process used to establish a reliable connection between a client and server before data transmission begins. It's defined in RFC 793 and is fundamental to how TCP operates.\n\n## Overview\n\nThe handshake involves three steps where both parties exchange synchronization (SYN) and acknowledgment (ACK) packets to:\n- Verify both endpoints can send and receive\n- Synchronize sequence numbers (ISNs) for reliable data transfer\n- Establish connection state on both sides\n\n## The Three Steps\n\n### Step 1: SYN (Client \u2192 Server)\nThe client initiates the connection by sending a TCP segment with:\n- **SYN flag set to 1**\n- **Sequence number (ISN_c)**: A randomly chosen initial sequence number\n- Source and destination ports\n- TCP options (e.g., MSS, window scaling, SACK permitted)\n\nThe client enters the **SYN_SENT** state.\n\n### Step 2: SYN-ACK (Server \u2192 Client)\nIf the server accepts the connection (e.g., a listening socket exists), it responds with:\n- **SYN flag = 1** and **ACK flag = 1**\n- **Acknowledgment number = ISN_c + 1** (acknowledging the client's SYN)\n- **Its own sequence number (ISN_s)**: A randomly chosen initial sequence number\n\nThe server enters the **SYN_RECEIVED** state",
+   "n": 300
+  },
+  "1": {
+   "text": "The main causes of World War I are often summarized by the acronym MANIA: Militarism, Alliances, Nationalism, Imperialism, and the Assassination of Archduke Franz Ferdinand. European powers engaged in an arms race, particularly a naval rivalry between Britain and Germany, while complex alliance systems divided the continent into opposing blocs. Intense nationalism fueled territorial disputes and ethnic tensions, especially in the Balkans. Imperial competition for colonies and resources heightened rivalries among major powers. The immediate trigger was the assassination of Austria-Hungary's heir by a Serbian nationalist in Sarajevo on June 28, 1914, which set off a chain reaction of alliance commitments and declarations of war within weeks.",
+   "n": 145
+  },
+  "2": {
+   "text": "# Processes vs. Threads: A Beginner's Explanation\n\nGreat question \u2014 this is a fundamental concept in operating systems and concurrency. Let me break it down clearly.\n\n## The Core Difference\n\n**A process** is an independent program in execution. It has its own isolated memory space, resources, and security context. Think of it as a self-contained \"container\" that the operating system manages.\n\n**A thread** is a unit of execution *within* a process. Multiple threads in the same process share the process's memory and resources.\n\n## Key Distinctions\n\n| Aspect | Process | Thread |\n|--------|---------|--------|\n| **Memory** | Isolated \u2014 own address space | Shared with other threads in the process |\n| **Creation cost** | Expensive (new memory, resources) | Cheaper (reuses process resources) |\n| **Communication** | Requires IPC (pipes, sockets, shared memory) | Direct \u2014 just read/write shared variables |\n| **Crash impact** | One process crashing doesn't affect others | One thread crashing can kill the whole process |\n| **Security** | Strong isolation between processes | Weak isolation between threads |\n| **Context switch** | Slow (OS must swap memory maps) | Faster (same address space) |\n\n## A Concrete Analogy\n\nImagine a restaurant:\n- **Processes** = separate restaurant buildings. Each has its own kitchen, staff, and inventory. If one burns down, the others are fine.",
+   "n": 300
+  },
+  "3": {
+   "text": "The *Aegean Explorer* hummed, a lonely note in the vast, ink-black silence of the Pacific. On the aft deck, Dr. Aris Thorne leaned against the railing, the cold metal seeping through his jacket. The ship\u2019s floodlights carved a brilliant, sterile hole in the night, illuminating a patch of restless water. Below, the hydrophone\u2019s feed was a steady stream of static and whale song. Then, a new sound. Not the mournful cry of a leviathan, but a low, rhythmic thrum, like a colossal engine turning over in the deep. It was a sound the sonar maps said shouldn't be there. Aris adjusted his headset, his heart beginning to pound a frantic counter-beat.",
+   "n": 159
+  },
+  "4": {
+   "text": "# PostgreSQL vs SQLite for a Small Web Application\n\n## Quick Comparison\n\n| Aspect | SQLite | PostgreSQL |\n|---|---|---|\n| **Setup** | Zero-config, single file | Requires server install & tuning |\n| **Concurrency** | Single writer (WAL helps, but limited) | Full MVCC, many concurrent writers |\n| **Scaling** | Vertical only, single machine | Replication, sharding, read replicas |\n| **Ops burden** | Minimal (backup = copy file) | Backups, upgrades, monitoring, security |\n| **Features** | Basic SQL, JSON1, FTS5 | Rich: JSONB, extensions, triggers, roles, row-level security |\n| **Data types** | Limited | Extensive (arrays, ranges, geo, etc.) |\n| **Network access** | No (embedded only) | Yes (TCP/Unix socket) |\n| **Cost** | Free | Free (self-hosted) or managed $$ |\n| **Failure mode** | File corruption risk on bad hardware | Robust crash recovery |\n\n## When SQLite Wins\n\n- **Single-server, low-to-moderate traffic** (hundreds of req/s is realistic with WAL mode)\n- **Read-heavy workloads** with infrequent writes\n- **Prototypes, internal tools, side projects, MVPs**\n- **Edge/embedded deployments** (Fly.io LiteFS, Cloudflare D1, Turso)\n- You want **zero",
+   "n": 300
+  },
+  "5": {
+   "text": "# How Public-Key Encryption Enables Secure Communication Between Strangers\n\nPublic-key (asymmetric) encryption is what makes it possible for two parties who have never met\u2014and who share no prior secret\u2014to establish a secure channel. Here's the core idea and how it works in practice.\n\n## The basic mechanism\n\nEach person has a **key pair**:\n- A **public key** that can be freely shared with anyone\n- A **private key** that only they possess\n\nThe mathematical relationship between them is asymmetric: anything encrypted with the public key can only be decrypted with the corresponding private key (and vice versa for signatures). Crucially, deriving the private key from the public key is computationally infeasible (e.g., factoring large semiprimes for RSA, or solving discrete logarithms for Diffie-Hellman/ECC).\n\nSo if Alice wants to send Bob a message:\n1. Alice obtains Bob's **public key** (from a directory, his website, a key server, etc.).\n2. She encrypts her message with it.\n3. Only Bob\u2014who holds the matching private key\u2014can decrypt it.\n\nAn eavesdropper who intercepts the ciphertext and knows Bob's public key still cannot read the message, because decryption requires the private key.\n\n## Why this alone isn't enough in practice\n\nNaively encrypting messages directly with public-key crypto has problems:\n- It's **slow** and only works on small payloads.\n-",
+   "n": 300
+  },
+  "6": {
+   "text": "# 5-Step Plan to Learn to Read Music from Scratch\n\n**Step 1: Learn the fundamentals of music notation (Week 1\u20132)**\nStart with the building blocks: the staff, clefs (treble and bass), note values (whole, half, quarter, eighth notes), rests, and time signatures. Use free resources like musictheory.net or YouTube tutorials. Focus on understanding *what* the symbols mean before trying to read fluently.\n\n**Step 2: Master note identification on the staff (Week 3\u20134)**\nLearn to identify pitches using mnemonics (e.g., \"Every Good Boy Deserves Fudge\" for treble lines) and practice daily with flashcards or apps like NoteQuiz or Tenuto. Aim to recognize notes on both treble and bass clefs within a few seconds. This is the core skill\u2014don't rush it.\n\n**Step 3: Connect notation to an instrument or voice (Week 5\u20136)**\nReading music is physical as well as visual. If you play an instrument, practice simple sight-reading exercises (e.g., from a beginner method book). If not, use a keyboard app or sing solf\u00e8ge (do-re-mi) while reading simple melodies. This builds the eye-hand or eye-voice connection.\n\n**Step 4: Practice rhythm reading separately (Week 7\u20138)**\nRhythm is half of reading music. Clap or tap rhythms from exercises (e",
+   "n": 300
+  },
+  "7": {
+   "text": "# Why the Sky Is Blue and Sunsets Are Red\n\nBoth phenomena come from the same physics: **Rayleigh scattering** of sunlight by air molecules. The difference is the path length the light travels and the angle at which you view it.\n\n## The underlying mechanism\n\nSunlight contains all visible wavelengths. When it passes through the atmosphere, it interacts with molecules (mostly N\u2082 and O\u2082) that are much smaller than the light's wavelength. In this regime, Rayleigh scattering applies, and its intensity scales as:\n\n**I \u221d 1/\u03bb\u2074**\n\nThat fourth-power dependence is the key. Blue light (~450 nm) is scattered roughly **5\u20136 times more strongly** than red light (~700 nm). So:\n\n- **Short wavelengths (blue/violet)** are scattered out of the direct beam in all directions.\n- **Long wavelengths (red/orange)** pass through with much less scattering.\n\n## Why the daytime sky looks blue\n\nWhen you look at the sky away from the Sun, you're seeing scattered sunlight. Because blue is scattered far more efficiently, that scattered light reaching your eye is dominated by blue wavelengths. (Violet is scattered even more, but the Sun emits less violet, and human cone sensitivity peaks in the blue \u2014 so we perceive the sky as blue, not violet.)\n\n## Why sunsets are red\n\nAt sunset, sunlight travels a much longer path through the atmosphere \u2014 many times the vertical thickness \u2014 because it comes in at a shallow angle.",
+   "n": 300
+  }
+ },
+ "toks": 2316,
+ "secs": 32.58874583244324
+}

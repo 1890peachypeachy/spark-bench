@@ -1,0 +1,114 @@
+{
+ "qa": {
+  "mul": {
+   "ok": true,
+   "text": "391",
+   "reasoning": 19,
+   "finish": "stop",
+   "n": 21
+  },
+  "mul2": {
+   "ok": true,
+   "text": "1111111101",
+   "reasoning": 66,
+   "finish": "stop",
+   "n": 71
+  },
+  "sqrt": {
+   "ok": true,
+   "text": "42",
+   "reasoning": 29,
+   "finish": "stop",
+   "n": 31
+  },
+  "capital": {
+   "ok": true,
+   "text": "Canberra",
+   "reasoning": 17,
+   "finish": "stop",
+   "n": 20
+  },
+  "tungsten": {
+   "ok": true,
+   "text": "W",
+   "reasoning": 17,
+   "finish": "stop",
+   "n": 19
+  },
+  "ww2": {
+   "ok": true,
+   "text": "1945",
+   "reasoning": 16,
+   "finish": "stop",
+   "n": 19
+  },
+  "syllog": {
+   "ok": true,
+   "text": "Yes. All bloops are razzies, and all razzies are lazzies, so all bloops are definitely lazzies.",
+   "reasoning": 50,
+   "finish": "stop",
+   "n": 81
+  },
+  "batball": {
+   "ok": true,
+   "text": "5",
+   "reasoning": 37,
+   "finish": "stop",
+   "n": 39
+  },
+  "straw": {
+   "ok": true,
+   "text": "3",
+   "reasoning": 102,
+   "finish": "stop",
+   "n": 104
+  },
+  "pct": {
+   "ok": true,
+   "text": "36",
+   "reasoning": 22,
+   "finish": "stop",
+   "n": 24
+  },
+  "prime": {
+   "ok": true,
+   "text": "97",
+   "reasoning": 64,
+   "finish": "stop",
+   "n": 66
+  },
+  "days": {
+   "ok": true,
+   "text": "Friday",
+   "reasoning": 27,
+   "finish": "stop",
+   "n": 29
+  }
+ },
+ "code": {
+  "is_prime": {
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n in (2, 3):\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+   "reasoning": 254,
+   "finish": "stop",
+   "n": 360
+  },
+  "fib": {
+   "ok": true,
+   "text": "```python\ndef fib(n):\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+   "reasoning": 332,
+   "finish": "stop",
+   "n": 391
+  },
+  "rev_words": {
+   "ok": true,
+   "text": "```python\ndef rev_words(s):\n    return ' '.join(reversed(s.split()))\n```",
+   "reasoning": 142,
+   "finish": "stop",
+   "n": 162
+  }
+ },
+ "open": {},
+ "toks": 1437,
+ "secs": 17.835627555847168
+}

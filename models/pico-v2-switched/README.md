@@ -15,10 +15,18 @@ Source of truth: ~/recipe-db/Pico-4x-DGX-Spark (upstream 79577e6). Our deltas li
 - GOTCHA 4: dsw_convert uses the GPU; with another lane holding it, rank 1 dies "cudaSetDevice(0): out of memory".
 - Needs an API key (~/api-key on spark3); native has none.
 
-Measured 2026-11-29, same script (bench.py), same abliterated weights, same switch, temp 0, 400 new tokens:
-| streams | Pico tok/s per-stream / aggregate | native tok/s per-stream / aggregate |
-| 1  | 158 / 158 | 61 / 61 |
-| 4  | 52 / 198  | 32 / 122 |
-| 16 | 24 / 368  | 10 / 156 |
-Vendor claim (switchless ring + hairpin): 254 single, ~700 at 32. Not reproduced on a switch. Quality NOT yet checked
-(profile max-speed uses MoE pruning / relaxed acceptance; PROFILE=lossless exists).
+## Measured 2026-11-29 (same abliterated checkpoint, same switch, temp 0, results/ + quality.py/bench.py/run_matrix.sh)
+Speed (bench.py, 400 new tokens; per-stream tok/s | aggregate tok/s):
+| streams | native | Pico lossless | Pico max-speed |
+| 1  | 60 | 76 | 159 |
+| 4  | 32 / 121 | 38 / 145 | 53 / 202 |
+| 16 | 10 / 156 | 17 / 250 | 25 / 372 |
+Quality (12 auto-scored questions + 3 executed coding tasks, thinking off AND on): all three configs 12/12 and 3/3.
+Open-ended (8 prompts, 300 tokens, thinking off): no config matches another beyond the first ~100 characters, lossless vs
+native included -> different engines diverge numerically at temp 0; divergence alone is NOT a quality signal.
+Only artifact found: Pico max-speed repeats a word ("Why the the Sky is Blue", "establish a a reliable connection"),
+deterministic, 0 in native and lossless.
+Defaults differ: native THINKS by default (466 reasoning tokens on the 12 questions), Pico does not; force parity with
+chat_template_kwargs {"enable_thinking": false|true} (works on both). PROFILE=<x> on the command line does NOT override .env.
+Vendor claim (switchless ring + hairpin): 254 single, ~700 at 32. Not reproduced on a switch (159 / 372@16).
+Open: a larger accuracy test (100+ graded problems) before trusting max-speed's pruning/relaxed acceptance.

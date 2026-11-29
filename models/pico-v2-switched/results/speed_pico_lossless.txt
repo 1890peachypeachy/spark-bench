@@ -1,0 +1,5 @@
+streams  tokens  wall_s  per-stream tok/s  aggregate tok/s
+      1     400     5.2              76.4             76.4  
+      1     400     5.2              76.6             76.6  
+      4    1600    11.1              38.5            144.7  
+     16    6400    25.6              16.7            249.5  
