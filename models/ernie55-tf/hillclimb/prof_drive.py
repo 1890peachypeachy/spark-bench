@@ -6,6 +6,7 @@ Each phase: nsys start -> workload -> nsys stop (one .nsys-rep per phase).
 """
 import concurrent.futures as cf
 import json
+import os
 import random
 import string
 import subprocess
@@ -14,7 +15,7 @@ import time
 import urllib.request
 
 SESSION, OUT = sys.argv[1], sys.argv[2]
-URL = "http://127.0.0.1:8888/v1/chat/completions"
+URL = os.environ.get("EXP_URL", "http://127.0.0.1:8888").rstrip("/") + "/v1/chat/completions"
 MODEL = "GLM-5.3-Flash-EXL3"
 NSYS = "/usr/local/bin/nsys"
 
@@ -38,7 +39,9 @@ def tag():
 
 
 def phase(name, fn):
-    subprocess.run([NSYS, "start", f"--session={SESSION}", f"--output={OUT}/prof_{name}", "--force-overwrite=true"], check=True)
+    subprocess.run([NSYS, "start", f"--session={SESSION}", f"--output={OUT}/prof_{name}", "--force-overwrite=true",
+                    f"--sample={os.environ.get('PROF_SAMPLE', 'none')}", f"--cpuctxsw={os.environ.get('PROF_CTXSW', 'none')}"]
+                   + ([f"--backtrace={os.environ['PROF_BACKTRACE']}"] if os.environ.get("PROF_BACKTRACE") else []), check=True)
     t0 = time.time()
     fn()
     dt = time.time() - t0
