@@ -20,7 +20,7 @@
 #
 # LANES
 #   comfy-engine      spark2        ComfyUI (music/image/design/video) -> :8188 (no LLM lane)
-#   comfy-studio-4x   spark1-4      Studios ComfyUI 0.38.1 (H3 video + Qwen-Image-2.1) -> each node :8188,
+#     spark1-4      Studios ComfyUI 0.38.1 (H3 video + Qwen-Image-2.1) -> each node :8188,
 #                                  (recipe flags: --disable-pinned-memory, --reserve-vram 48, --fp16-intermediates, --oom-score-adj 800 + 4 GB guard)
 #   dsv41-pico        spark1-4      DeepSeek V4.1-Flash Pico v2 TP4 (lossless; dsv41-pico-max = max-speed profile), Keys ablit, EXCLUSIVE -> :8888/v1
 #   glm53-tp3         spark1,3,4    GLM-5.3-Flash EXL3 TP3   -> :8888/v1 (TensorFold engine, v0.6.0, CONTAINER glm53-tp3) — MAIN GLM LANE (reinstated 2026-10-30)
@@ -165,12 +165,6 @@ COMFY_HOST="spark2"
 COMFY_URL="${COMFY_URL:-http://100.71.248.116:8188}"
 COMFY_CTN="spark-comfy"
 COMFY_DIR="/home/spark2/comfy-build"
-# Co-tenant studio lane: the SAME ComfyUI image on all four Sparks, running beside a TP4 rank.
-# Not a replacement for comfy-engine (which owns spark2 alone when no LLM lane is up).
-COMFY_STUDIO_CTN="${COMFY_STUDIO_CTN:-comfy-studio}"
-COMFY_STUDIO_ROOT="${COMFY_STUDIO_ROOT:-/var/tmp/comfy}"      # per-node model/weights root
-COMFY_STUDIO_TOOLS="${COMFY_STUDIO_TOOLS:-\$HOME/studio-tools}" # up.sh + guard, deployed per node
-COMFY_STUDIO_FLOOR_GB="${COMFY_STUDIO_FLOOR_GB:-30}"           # refuse to start below this (26 GB picture + 4 GB guard)
 REPO_URL="https://github.com/1890peachypeachy/DeepSeek-v4.1-Flash-DGX-Sparks.git"
 # Resolve through the ~/.local/bin/spark-lane symlink -- a bare dirname on
 # BASH_SOURCE resolves to the symlink's own directory (~/.local/bin), not the
@@ -373,9 +367,9 @@ census_reset() { [[ -n "$CENSUS_DIR" ]] && rm -rf "$CENSUS_DIR" 2>/dev/null; CEN
 node_occupants() {
   local node="$1" out lanes=""
   if [[ $CENSUS_ON -eq 1 ]]; then
-    out="$(census_section "$node" "" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-pico(-max)?[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]' || true)"
+    out="$(census_section "$node" "" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-pico(-max)?[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]' || true)"
   else
-    out="$(docker_names "$node" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-pico(-max)?[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]' || true)"
+    out="$(docker_names "$node" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-pico(-max)?[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]' || true)"
   fi
   [[ -z "$out" ]] && { echo ""; return; }
   echo "$out" | grep -qE '^dsv41-pico-max[|]'  && lanes="$lanes dsv41-pico-max"
@@ -397,7 +391,6 @@ node_occupants() {
   # Single-node sidecar and the retired kit come last: they must never outrank a
   # production rank (that is what made glm53-tp4 read `partial 3/4` while serving).
   echo "$out" | grep -qE  '^spark-comfy[|]'                 && lanes="$lanes comfy-engine"
-echo "$out" | grep -qE  '^comfy-studio[|]'                && lanes="$lanes comfy-studio-4x"
   echo "$out" | grep -qiE 'ming-layer-web|spark-image-lab'  && lanes="$lanes creative-engine-retired"
   [[ -z "$lanes" ]] && lanes=" llm-lane-unknown"
   echo "${lanes# }"
@@ -510,7 +503,7 @@ census() {
   echo "  per-node containers (authoritative for occupancy):"
   local n o
   for n in spark1 spark2 spark3 spark4; do
-    o="$(docker_names "$n" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|dsv41-pico(-max)?[|]|sglang|glm53|^inkling2-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]' || true)"
+    o="$(docker_names "$n" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|dsv41-pico(-max)?[|]|sglang|glm53|^inkling2-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]' || true)"
     if [[ -z "$o" ]]; then printf '    %-8s %s(free)%s\n' "$n" "$D" "$N"
     else printf '    %-8s %s\n' "$n" "$(echo "$o" | paste -sd' ' -)"; fi
   done
@@ -534,7 +527,6 @@ except Exception: print("unreachable")' 2>/dev/null)"
 lane_nodes() {
   case "$1" in
     comfy-engine)    echo "spark2" ;;
-    comfy-studio-4x) echo "spark1 spark2 spark3 spark4" ;;
     dsv41-pico|dsv41-pico-max) echo "spark1 spark2 spark3 spark4" ;;
     studio-12)       echo "spark1 spark2" ;;
     studio-2)        echo "spark2" ;;
@@ -547,8 +539,8 @@ lane_nodes() {
   esac
 }
 
-lane_endpoint() { case "$1" in comfy-studio-4x) echo "spark1 100.106.81.35:8188 | spark2 100.71.248.116:8188 | spark3 100.99.120.29:8188 | spark4 100.91.114.22:8188" ;; comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2|inkling2-tp4|ernie55-tf4) echo "$GLM53_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
-lane_model_id() { case "$1" in comfy-studio-4x) echo "comfyui-0.38.1(h3+qwen-image-2.1+minimax-h3)" ;; comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2|inkling2-tp4|ernie55-tf4) echo "$GLM53_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
+lane_endpoint() { case "$1" in comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2|inkling2-tp4|ernie55-tf4) echo "$GLM53_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
+lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2|inkling2-tp4|ernie55-tf4) echo "$GLM53_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
 
 # ── Lane inventory (single source of truth for the sparkDash lane panel) ─────
 # 2026-11-29 (the owner): ONE DeepSeek lane family, dsv41-pico / dsv41-pico-max (Pico v2 TP4 on the switch; REPLACED dsv41-native the same day),
@@ -567,7 +559,7 @@ lane_model_id() { case "$1" in comfy-studio-4x) echo "comfyui-0.38.1(h3+qwen-ima
 # Standing configurations as of 2026-11-29: (1) TP4 DeepSeek Pico OR TP4 GLM-5.3-Flash (exclusive);
 # (2) TP3 GLM + Imagination Studio on spark2 (glm53-tp3, spark1/3/4); (3) TP2 GLM + Studio (glm53-tf2, spark3+4;
 # spark2 + spark1 for Studio). The old "TP4 DeepSeek + ComfyUI co-tenant" config went with dsv41-tf4-ablit.
-ALL_LANE_IDS="comfy-engine comfy-studio-4x dsv41-pico dsv41-pico-max glm53-tp3 glm53-tp4 glm53-tf2 glm53-gr8 inkling2-tp4 ernie55-tf4 studio-12 studio-2"
+ALL_LANE_IDS="comfy-engine dsv41-pico dsv41-pico-max glm53-tp3 glm53-tp4 glm53-tf2 glm53-gr8 inkling2-tp4 ernie55-tf4 studio-12 studio-2"
 
 # ── lane labels (display only; NOT identity) ─────────────────────────────────
 # The id stays the stable key every script and caller uses. The label answers the
@@ -589,7 +581,6 @@ lane_label() {
     ernie55-tf4)     echo "ERNIE-5.5-Flash-Preview · TensorFold-native TP4 · SM121a MMA + FlashIndexer + DSpark · ctx 256k, 6 GiB prompt cache, 4 pooled slots (host procs, 1890peachypeachy/TensorFold@feat/ernie55)";;
     inkling2-tp4)    echo "Inkling-2-Small · TensorFold-native TP4 · DSpark + vision · ctx 256k, 4 streams (host procs, EXCLUSIVE, swbiggart v0.3)";;
     comfy-engine)    echo "ComfyUI · music/image/design/video · spark2 alone";;
-    comfy-studio-4x) echo "ComfyUI 0.38.1 · H3+Qwen-Image-2.1+YuE2+Ming · 4 nodes, co-tenant";;
     *)               echo "$1";;
   esac
 }
@@ -642,8 +633,6 @@ lane_json_obj() {
   local other cot="{" cf=1 mine
   for n in $(lane_nodes "$l"); do
     occ="$(node_occupants "$n")"
-    [[ "$l" == "studio-12" ]] && occ="${occ//comfy-studio-4x/studio-12}"
-    [[ "$l" == "studio-2" ]] && occ="${occ//comfy-studio-4x/studio-2}"
     mine=0
     case " $occ " in *" $l "*) mine=1 ;; esac
     if [[ $mine -eq 1 ]]; then
@@ -863,164 +852,6 @@ comfy_engine_down() {
 }
 
 
-# ── comfy studio, four nodes, co-tenant with a TP4 rank ─────────────────────
-# Serves the Studios recipe (MiniMax-H3 video + Qwen-Image-2.1 pictures) from ONE ComfyUI per node,
-# alongside a resident TensorFold rank. The four co-tenancy flags come from the recipe and are not
-# optional: --disable-pinned-memory (else ComfyUI page-locks ~90% of unified RAM and starves the rank),
-# --reserve-vram 48, --fp16-intermediates, --oom-score-adj 800 (the kernel must pick ComfyUI, never the
-# rank). up.sh is the source of truth for those flags; this lane only orchestrates.
-#
-# WHY IT IS A SEPARATE LANE FROM comfy-engine: comfy-engine's up() refuses to start while another lane
-# holds its node — correct for a lane that wants the whole GB10 pool, fatal for one whose whole point is
-# sharing it. Its memory gate is a floor check instead (MemAvailable >= 30 GB), which is the real
-# precondition for a 26 GB picture render next to a resident rank.
-comfy_studio_nodes() { echo "spark1 spark2 spark3 spark4"; }
-
-# Per-node model roots. spark2 is the ORIGIN of the weights and keeps its original layout
-# (~/comfy-models, ~/video-models/minimax-h3, ~/music-models/yue2-comfyui, ~/comfy-data); the other
-# three were staged from it into /var/tmp/comfy. Copying 67 GB on spark2 just to match a path would
-# buy nothing, so the lane asks each node where its weights actually are.
-comfy_studio_env() { case "$1" in
-  spark2) echo "COMFY_MODELS_DIR=/home/spark2/comfy-models H3_MODELS_DIR=/home/spark2/video-models/minimax-h3 YUE2_MODELS_DIR=/home/spark2/music-models/yue2-comfyui COMFY_DATA_DIR=/home/spark2/comfy-data" ;;
-  *)      echo "COMFY_MODELS_DIR=/var/tmp/comfy/models H3_MODELS_DIR=/var/tmp/comfy/h3 YUE2_MODELS_DIR=/var/tmp/comfy/yue2 COMFY_DATA_DIR=/var/tmp/comfy/data" ;;
-esac; }
-comfy_studio_models_dir() { case "$1" in spark2) echo "/home/spark2/comfy-models" ;; *) echo "/var/tmp/comfy/models" ;; esac; }
-comfy_studio_h3_dir() { case "$1" in spark2) echo "/home/spark2/video-models/minimax-h3" ;; *) echo "/var/tmp/comfy/h3" ;; esac; }
-
-comfy_studio_url() { case "$1" in
-  spark1) echo "http://100.106.81.35:8188" ;; spark2) echo "http://100.71.248.116:8188" ;;
-  spark3) echo "http://100.99.120.29:8188" ;; spark4) echo "http://100.91.114.22:8188" ;;
-esac; }
-
-comfy_studio_up() {
-  local lane="comfy-studio-4x"
-  STEPS=5; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
-  local n
-
-  step "already up?" "which nodes already answer on :8188"
-  local up_nodes="" down_nodes=""
-  for n in $(comfy_studio_nodes); do
-    if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$(comfy_studio_url "$n")/system_stats")" == "200" ]]; then
-      up_nodes="$up_nodes $n"
-    else down_nodes="$down_nodes $n"; fi
-  done
-  if [[ -z "$down_nodes" ]]; then
-    ok "all four already serving — no change made"
-    NEXT_CMD="spark-lane verify $lane"
-    result "$lane" "up" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")" "(already up, unchanged)"
-    return 0
-  fi
-  ok "up:${up_nodes:- none} | to start:${down_nodes}"
-
-  step "memory floor" "every node to start must have >= ${COMFY_STUDIO_FLOOR_GB} GB MemAvailable"
-  local bad="" avail
-  for n in $down_nodes; do
-    avail="$(sshx "$n" "awk '/MemAvailable/{printf \"%d\", \$2/1048576}' /proc/meminfo" || echo 0)"
-    if [[ "${avail:-0}" -lt "$COMFY_STUDIO_FLOOR_GB" ]]; then bad="$bad $n(${avail:-?}G)"; fi
-  done
-  if [[ -n "$bad" ]]; then
-    note_fail "floor" "not enough headroom on:$bad — a render there would starve the TP4 rank"
-    NEXT_CMD="spark-lane status   # free memory on those nodes first (the guard floor is 4 GB, this gate is stricter)"
-    result "$lane" "up" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")"
-    return 1
-  fi
-  ok "all nodes above the floor"
-
-  step "kit" "up.sh + guards + model dirs staged on each node"
-  local missing=""
-  for n in $down_nodes; do
-    if ! sshx "$n" "test -x $COMFY_STUDIO_TOOLS/up.sh && test -s $(comfy_studio_models_dir "$n")/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors && test -s $(comfy_studio_h3_dir "$n")/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"; then
-      missing="$missing $n"
-    fi
-  done
-  if [[ -n "$missing" ]]; then
-    note_fail "kit" "not staged on:$missing (needs up.sh + the 8 recipe weight files)"
-    NEXT_CMD="ssh spark4 'bash ~/studio-tools/stage_node.sh'   # stages from spark2 over the CX7 fabric"
-    result "$lane" "up" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")"
-    return 1
-  fi
-  ok "kit present"
-
-  dry_guard_done "${lane:-comfy-studio-4x}" && return 0
-  step "start" "up.sh per node (recipe flags), then the memory guard"
-  local failed=""
-  for n in $down_nodes; do
-    if ! sshx "$n" "$(comfy_studio_env "$n") STUDIO_NAME=$COMFY_STUDIO_CTN bash $COMFY_STUDIO_TOOLS/up.sh" >/dev/null 2>&1; then
-      failed="$failed $n"
-      continue
-    fi
-    # the guard is what keeps a render from taking the rank down with it
-    sshx "$n" "$(comfy_studio_env "$n") STUDIO_NAME=$COMFY_STUDIO_CTN bash $COMFY_STUDIO_TOOLS/guard_ctl.sh start" >/dev/null 2>&1 \
-      || failed="$failed $n(guard)"
-  done
-  if [[ -n "$failed" ]]; then
-    note_fail "start" "failed on:$failed"
-    NEXT_CMD="ssh spark4 'docker logs --tail 60 $COMFY_STUDIO_CTN'"
-    result "$lane" "up" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")"
-    return 1
-  fi
-  ok "containers + guards up on:$down_nodes"
-
-  step "healthy" "every node answers /system_stats with a CUDA device"
-  local notok=""
-  for n in $(comfy_studio_nodes); do
-    avail="$(curl -s -m 15 "$(comfy_studio_url "$n")/system_stats" | python3 -c 'import json,sys
-try:
-    d=json.load(sys.stdin); x=(d.get("devices") or [{}])[0]
-    print("cuda" if str(x.get("type","")).startswith("cuda") else "NOTCUDA")
-except Exception: print("UNREACHABLE")' 2>/dev/null)"
-    [[ "$avail" == "cuda" ]] || notok="$notok $n(${avail:-UNREACHABLE})"
-  done
-  if [[ -n "$notok" ]]; then
-    note_fail "healthy" "not serving on CUDA:$notok"
-    NEXT_CMD="spark-lane verify $lane"
-    result "$lane" "up" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")"
-    return 1
-  fi
-  ok "all four on CUDA"
-
-  NEXT_CMD="spark-lane verify $lane   # then: curl <node>:8188/system_stats to watch MemAvailable"
-  result "$lane" "up" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")"
-  return 0
-}
-
-comfy_studio_down() {
-  local lane="comfy-studio-4x"
-  STEPS=3; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
-  local n
-
-  step "evict" "POST /free on each node (unload weights before the container goes)"
-  for n in $(comfy_studio_nodes); do
-    curl -s -o /dev/null -m 20 -X POST -H 'Content-Type: application/json' \
-      -d '{"unload_models":true,"free_memory":true}' "$(comfy_studio_url "$n")/free" 2>/dev/null || true
-  done
-  ok "evict requested (nodes that were down were skipped silently)"
-
-  step "stop" "guard first, then container (weights on disk are never deleted)"
-  for n in $(comfy_studio_nodes); do
-    sshx "$n" "STUDIO_NAME=$COMFY_STUDIO_CTN bash $COMFY_STUDIO_TOOLS/guard_ctl.sh stop >/dev/null 2>&1; docker rm -f $COMFY_STUDIO_CTN >/dev/null 2>&1 || true"
-  done
-  ok "stop issued"
-
-  step "confirm" "no comfy-studio container and no guard left on any node"
-  local left=""
-  for n in $(comfy_studio_nodes); do
-    if sshx "$n" "docker ps -a --format '{{.Names}}' | grep -qx $COMFY_STUDIO_CTN || (STUDIO_NAME=$COMFY_STUDIO_CTN bash $COMFY_STUDIO_TOOLS/guard_ctl.sh status >/dev/null 2>&1)"; then
-      left="$left $n"
-    fi
-  done
-  if [[ -n "$left" ]]; then
-    note_fail "confirm" "still present on:$left"
-    NEXT_CMD="ssh spark4 'docker rm -f $COMFY_STUDIO_CTN; pkill -f h3_guard'"
-  else
-    ok "all four clear"
-  fi
-  result "$lane" "down" "-" "-"
-  NEXT_CMD="nothing — containers and guards gone. The TP4 lane was not touched; weights and images stay on disk."
-  return $FAILED
-}
-
-
 
 
 
@@ -1095,7 +926,7 @@ studio_12_up() {
   local occ o blockers=""
   occ="$(node_occupants "$STUDIO_WORKER_NODE")"
   for o in $occ; do
-    case "$o" in comfy-studio-4x|llm-lane-unknown) ;; *) blockers="${blockers:+$blockers }$o" ;; esac
+    case "$o" in llm-lane-unknown) ;; *) blockers="${blockers:+$blockers }$o" ;; esac
   done
   if [[ -n "$blockers" ]]; then
     if [[ -n "$DRY" ]]; then
@@ -2402,39 +2233,6 @@ verify_lane() {
   # path below would fail forever against it, so comfy-engine gets its own checks.
   # The GPU step is the one that matters — ComfyUI will happily fall back to CPU and
   # still answer 200, which looks healthy while being useless for a 5s video shot.
-  if [[ "$lane" == "comfy-studio-4x" ]]; then
-    local n bad="" dev
-    step "endpoints" "all four nodes answer /system_stats"
-    for n in $(comfy_studio_nodes); do
-      dev="$(curl -s -m 15 "$(comfy_studio_url "$n")/system_stats" | python3 -c 'import json,sys
-try:
-    d=json.load(sys.stdin); x=(d.get("devices") or [{}])[0]
-    print("%s|%.0f" % (x.get("type",""), x.get("vram_total",0)/2**30))
-except Exception: print("||0")' 2>/dev/null)"
-      case "$dev" in cuda*) info "$n: cuda ${dev#*|} GiB" ;; *) bad="$bad $n(${dev:-unreachable})" ;; esac
-    done
-    if [[ -n "$bad" ]]; then note_fail "endpoints" "not serving on CUDA:$bad"
-      NEXT_CMD="spark-lane up $lane"
-    else ok "all four on CUDA" ; fi
-
-    step "weights" "the H3 and Qwen-Image-2.1 files are visible to the loaders on every node"
-    local miss="" fams
-    for n in $(comfy_studio_nodes); do
-      fams="$(curl -s -m 25 "$(comfy_studio_url "$n")/object_info" | python3 -c 'import json,sys,re
-try:
-    b=json.dumps(json.load(sys.stdin))
-except Exception: print("unreadable"); raise SystemExit
-f=" ".join(re.findall(r"[A-Za-z0-9_.\-]+\.(?:safetensors|gguf|sft|pt|pth|bin|ckpt)", b)).lower()
-print(" ".join(k if v in f else k.upper()+"-MISSING" for k,v in {"image":"qwen_image_2.1","video":"minimax_h3"}.items()))' 2>/dev/null)"
-      case "$fams" in *MISSING*|unreadable|"") miss="$miss $n(${fams:-unreadable})" ;; esac
-    done
-    if [[ -n "$miss" ]]; then note_fail "weights" "loaders cannot see:$miss"
-      NEXT_CMD="ssh spark4 'ls /var/tmp/comfy/models/diffusion_models'"
-    else ok "image + video weights visible on all four" ; fi
-
-    result "$lane" "verify" "$(lane_endpoint "$lane")" "$(lane_model_id "$lane")"
-    return $FAILED
-  fi
   if [[ "$lane" == "comfy-engine" ]]; then
     step "endpoint" "$COMFY_URL/system_stats"
     local code; code="$(curl -s -o /dev/null -w '%{http_code}' -m 10 "$COMFY_URL/system_stats")"
@@ -2515,7 +2313,7 @@ lanes:
   ernie55-tf4       spark1-4      ERNIE-5.5-Flash-Preview TensorFold-native TP4 (host procs, FlashIndexer+DSpark, 6GiB cache) -> :8888
   inkling2-tp4      spark1-4      Inkling-2-Small TensorFold TP4 (host procs, EXCLUSIVE) -> :8888, name GLM-5.3-Flash-EXL3, ctx 256k
   comfy-engine      spark2        ComfyUI music/image/design/video -> $COMFY_URL
-  comfy-studio-4x   spark1-4      Studios ComfyUI 0.38.1 (H3 video + Qwen-Image-2.1) -> each node :8188
+    spark1-4      Studios ComfyUI 0.38.1 (H3 video + Qwen-Image-2.1) -> each node :8188
                                   (--disable-pinned-memory, --reserve-vram 48, --fp16-intermediates, --oom-score-adj 800 + 4 GB guard)
   dsv41-pico       spark1-4      DeepSeek V4.1-Flash Pico v2 TP4, LOSSLESS, Keys ablit, thinking per request (EXCLUSIVE; needs Comfy down)
   dsv41-pico-max   spark1-4      same, MAX-SPEED profile (faster, approximations; same endpoint, switch with: spark-lane up dsv41-pico-max)
@@ -2556,11 +2354,11 @@ case "$ACT" in
   up)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_up ;; comfy-studio-4x) comfy_studio_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tf4) ernie55_tf4_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-pico|dsv41-pico-max) dsv41_pico_up "$LANE" ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tf4) ernie55_tf4_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-pico|dsv41-pico-max) dsv41_pico_up "$LANE" ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   down)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_down ;; comfy-studio-4x) comfy_studio_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-gr8) glm53_gr8_down ;; inkling2-tp4) inkling2_tp4_down ;; ernie55-tf4) ernie55_tf4_down ;; glm53-tf2) glm53_tf2_down ;; dsv41-pico|dsv41-pico-max) dsv41_pico_down "$LANE" ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-gr8) glm53_gr8_down ;; inkling2-tp4) inkling2_tp4_down ;; ernie55-tf4) ernie55_tf4_down ;; glm53-tf2) glm53_tf2_down ;; dsv41-pico|dsv41-pico-max) dsv41_pico_down "$LANE" ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   verify)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -2575,7 +2373,7 @@ case "$ACT" in
     bn=""; bo=""; busy=""
     for bn in $(lane_nodes "$LANE"); do bo="$(node_occupants "$bn")"; [[ -n "$bo" ]] && busy="$busy $bn($bo)"; done
     [[ -n "$busy" ]] && info "busy right now:$busy — 'up' would refuse on those nodes; the guards below still run"
-    case "$LANE" in comfy-engine) comfy_engine_up ;; comfy-studio-4x) comfy_studio_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-pico|dsv41-pico-max) dsv41_pico_up "$LANE" ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tf4) ernie55_tf4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-pico|dsv41-pico-max) dsv41_pico_up "$LANE" ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tf4) ernie55_tf4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   rotate)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -2591,7 +2389,7 @@ case "$ACT" in
       o="$(node_occupants "$n")"
       [[ -n "$o" ]] && occ_list="$occ_list $o"
     done
-    for other in comfy-engine comfy-studio-4x dsv41-pico dsv41-pico-max glm53-tp3 glm53-tp4 glm53-tf2 glm53-gr8; do
+    for other in comfy-engine dsv41-pico dsv41-pico-max glm53-tp3 glm53-tp4 glm53-tf2 glm53-gr8; do
       [[ "$other" == "$LANE" ]] && continue
       [[ "$LANE" == "studio-12" || "$LANE" == "studio-2" ]] && continue   # studio-12 parks nothing but LLM lanes on spark1 (see occupancy)
       case " $occ_list " in *" $other "*) echo "${Y}parks $other${N}"; "${0:-$HERE/spark-lane}" down "$other" || true ;; esac
@@ -2604,7 +2402,6 @@ case "$ACT" in
       glm53-gr8) echo "${B}gr8 head log on $GLM53_GR8_HEAD${N} (tail ${TAIL:-40})"; sshx "$GLM53_GR8_HEAD" "docker logs --tail ${TAIL:-40} glm53-4x-spark 2>&1"; exit 0 ;;
       ernie55-tf4) echo "${B}ernie55-tf4 head log on $ERNIE55_HEAD${N} (tail ${TAIL:-40})"; sshx "$ERNIE55_HEAD" "tail -n ${TAIL:-40} $ERNIE55_TF_ROOT/logs/tf_ernie_r0.log 2>&1"; exit 0 ;;
       glm53-tf2) kit="$GLM53_TF2_KIT"; host="$GLM53_TF2_HEAD" ;;
-      comfy-studio-4x) local n; for n in $(comfy_studio_nodes); do printf "%s== %s%s\n" "$B" "$n" "$N"; sshx "$n" "docker logs --tail ${TAIL:-20} $COMFY_STUDIO_CTN 2>&1 | tail -${TAIL:-20}"; done; exit 0 ;;
       dsv41-pico|dsv41-pico-max) echo "${B}Pico logs on $PICO_HEAD${N} (service, then rank 0; tail ${TAIL:-40})"; sshx "$PICO_HEAD" "tail -n ${TAIL:-40} ~/dsgb10/service/logs/service.log; echo ---; tail -n ${TAIL:-40} ~/dsgb10/service/logs/rank.0.log"; exit 0 ;;
       *) echo "usage: spark-lane logs <glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-tf2>" >&2; exit 2 ;;
     esac
