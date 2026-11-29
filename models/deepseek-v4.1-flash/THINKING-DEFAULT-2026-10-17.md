@@ -54,7 +54,7 @@ First flip (env only) left silent requests broken: SGLang reads SGLANG_DEFAULT_T
 prompt encoder (serving_chat.py:1409); the reasoning-parser gate `_get_reasoning_from_request`
 (line 2807) never does. Silent request = encoded as thinking, parsed as chat -> the whole trace landed
 in `content`, `reasoning_content` empty.
-Fix: `apply_default_thinking()` in adapter/encoding_compat.py (fork branch fleet-1017, commit 830e970),
+Fix: `apply_default_thinking()` in adapter/encoding_compat.py (fork branch fleet-1017, commit edeaba4),
 wired into the existing `_process_messages` wrapper so it runs before both consumers. Explicit
 `thinking`/`enable_thinking` (either value) always wins. 4 new tests, 10/10 pass. The adapter is COPYed
 into the image, so shipping it needs a rebuild (down + build + up, ~13 min warm; the first env-only flip was 4 min).

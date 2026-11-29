@@ -331,9 +331,9 @@ These mirror the `spark-lane` hard rules and the GB10 operations skill.
 ## 7. Build plan (phased, each phase independently useful)
 
 **Phase 1 — read-only lane panel** ✅ **SHIPPED 2026-09-26**
-- `spark-lane lanes --json` + `status --json` (spark-bench `f764561`).
+- `spark-lane lanes --json` + `status --json` (spark-bench `dd1e86f`).
 - `GET /api/lanes`, `GET /api/lanes/status` (read-only, 20s TTL cache).
-- `LaneControlPanel` on the Overview page (sparkdash fork `07df77b`); shows live
+- `LaneControlPanel` on the Overview page (sparkdash fork `e58940b`); shows live
   lanes + serving/down/partial state + `blocked by <lane>`.
 - Verified live on :5555 and the tailnet URL against the real fleet.
 - Value: a real fleet lane view in the dashboard; zero destructive surface.
@@ -351,12 +351,12 @@ These mirror the `spark-lane` hard rules and the GB10 operations skill.
 - Confirm dialogs incl. **type-the-lane-name for a production `:8000` lane**.
 - Live progress streaming (step + log tail) with Cancel. (Absorbed old Phase 3.)
 - `logs/lane-control.jsonl` JSONL audit trail (gitignored).
-- sparkdash fork `addc623`. Verified: gate cases against the live fleet, full
+- sparkdash fork `36b65bc`. Verified: gate cases against the live fleet, full
   swap flow end-to-end against a stub harness, PROD guard, cancel, 409 single-flight.
 - Value: the headline feature — put up / pull down any lane, or a compatible set, from
   the UI.
 
-**Phase 2 hardening** ✅ **SHIPPED 2026-09-26** — sparkdash `0b8ee5e`, `7ed6013`, `c7b9fbd`
+**Phase 2 hardening** ✅ **SHIPPED 2026-09-26** — sparkdash `ebf4b11`, `7f48938`, `c7ab3a2`
 - An independent review found the switches shipped with **no tests at all**: `npm test`
   globbed only `collectors/` and `sparks/`, so the suite never touched `server/lanes/`
   and "159/159 passing" said nothing about the changed lines. Now
@@ -383,7 +383,7 @@ These mirror the `spark-lane` hard rules and the GB10 operations skill.
     server restart (WS snapshot races first render); a reload clears it.
   - only the most recent finished job keeps its full log in memory (older ones live
     in `/api/lanes/jobs` history without the log).
-  - ~~a flaky `19.99 vs 20` assertion in the existing suite~~ **FIXED** in `7ed6013`:
+  - ~~a flaky `19.99 vs 20` assertion in the existing suite~~ **FIXED** in `7f48938`:
     it asserted exact equality on a value derived from a wall-clock window, so it
     needed the ~2s window within ~2.5ms of nominal. Now a tolerance band via
     `__tests__/helpers/assertRate.js`, proven not to be toothless by injecting a

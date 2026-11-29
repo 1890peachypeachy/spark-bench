@@ -1,12 +1,12 @@
 # ERNIE-5.5 TF TP4: isolated experiment chain (2026-11-28 08:14–09:18 PT)
 
-Experiments served on `127.0.0.1:8899` (harness `da6e30b`, `a732fc9`). Every arm was clean: request counts
+Experiments served on `127.0.0.1:8899` (harness `dadccd1`, `4f6bafe`). Every arm was clean: request counts
 exact, 0 foreign. Production `:8888` was off 08:01–09:18 (profile run, then this chain) and the recipe launcher
 restored it at 09:18.
 
 ## x4ship: `TF_ERNIE55_IDX_SPLIT=16384` on w6-fix
 
-Binary `b3e2b52c565c`, built from TensorFold `eecf14e` ("wave-6 concurrency experiments, all off by default",
+Binary `b3e2b52c565c`, built from TensorFold `20a04fe` ("wave-6 concurrency experiments, all off by default",
 local branch `exp/ernie55-wave6-on-fix`, not pushed yet).
 
 fixval: **ALL PASS**.

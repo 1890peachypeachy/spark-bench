@@ -2,7 +2,7 @@
 
 **Purpose:** local quality gate for the qwen38fn v3/hibrid48 swap (2026-09-13/14) and the
 GLM-5.3-Flash-EXL3 default-routing decision. Speed was already verified (c1 +20%, c3 +45%,
-TTFT 0.59→0.24s — commit 64543c9); this run measures whether quality moved.
+TTFT 0.59→0.24s — commit b14e176); this run measures whether quality moved.
 
 **Method:** the 33-case graded capability battery from `results/aeon27-vs-38flash-20260907/`
 (7 categories, deterministic scoring, tiers 1-3), run against BOTH live lanes at
@@ -53,7 +53,7 @@ Per-kind (from per-case JSONs in `results_graded/`):
 
 ## Verdict vs. the hold
 - **qwen38fn v3 hold: lift.** Quality is identical to the pre-swap anchor (29/33 = 29/33) while
-  speed improved +20-45% (commit 64543c9). No reason to keep v4/hibrid47 primary; rollback
+  speed improved +20-45% (commit b14e176). No reason to keep v4/hibrid47 primary; rollback
   images remain on both nodes.
 - **GLM EXL3 default-routing: numbers support parity-within-1-point** (28 vs 29) with 1M-class
   context vs 262k. Decision stays with the owner (per 1:1 section 3); this run is the gate data
