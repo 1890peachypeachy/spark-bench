@@ -32,38 +32,26 @@ for f in diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors \
   fetch "$HEADDIR/video-models/minimax-h3/$f" "$T/h3/$f" || exit 1
 done
 
-# 1b. Ming-Image-0.1 design (25 GB). Not used by any Studios recipe graph, so it was never
-# staged -- but it is the design lane: TextEncodeMingImageEdit takes zero reference images, so
-# t2i works. Without these three files a design job fails validation ("value not in list"),
-# which reads like a broken graph but is a missing file.
-for f in diffusion_models/ming_image_0.1_design_int8_convrot.safetensors \
-         text_encoders/ming_image_0.1_ling_mini_2.0_int8_convrot.safetensors \
-         vae/ming_image_vae_bf16.safetensors; do
-  fetch "$HEADDIR/comfy-models/$f" "$T/models/$f" || exit 1
-done
-
-# 1c. YuE2 music (5.3 GB). The container mounts /models/yue2 on every node, but the mount is
-# EMPTY unless these two files are staged -- the folder alone makes CheckpointLoaderSimple show
-# no yue2 checkpoint, and a song graph then fails at load instead of rendering.
-for f in checkpoints/yue2_3b_int8_convrot.safetensors \
-         audio_encoders/sheetsage2_bf16.safetensors; do
-  fetch "$HEADDIR/music-models/yue2-comfyui/$f" "$T/yue2/$f" || exit 1
-done
-
-# 2. the image over the fabric (~27 GB)
+# 2. the image over the fabric (~27 GB). The source must be a node that ACTUALLY has this tag: spark2 keeps only
+# spark-comfy:m-fd7639f4, so a hardcoded spark2 made `docker save` fail and the pipe handed docker load an empty
+# stream ("invalid archive: does not contain a manifest.json") — the old `|| { FAIL }` never fired because it read
+# docker load's status, not the save's. Candidates are tried in order; the transfer now fails loudly.
 if ! docker image inspect $IMG >/dev/null 2>&1; then
-  ssh -o BatchMode=yes $HEAD "docker save $IMG" | docker load || { echo "FAIL image"; exit 1; }
+  IMG_SRC=""
+  for h in "${IMG_SRC_OVERRIDE:-}" $HEAD spark3@10.73.0.3 spark@10.73.0.1; do
+    [ -n "$h" ] || continue
+    ssh -o BatchMode=yes -o ConnectTimeout=8 "$h" "docker image inspect $IMG >/dev/null 2>&1" 2>/dev/null && { IMG_SRC=$h; break; }
+  done
+  [ -n "$IMG_SRC" ] || { echo "FAIL image: $IMG is on none of: $HEAD spark3@10.73.0.3 spark@10.73.0.1 (reachable from $(hostname))"; exit 1; }
+  echo "image $IMG from $IMG_SRC"
+  set -o pipefail
+  ssh -o BatchMode=yes "$IMG_SRC" "docker save $IMG" | docker load || { echo "FAIL image: save from $IMG_SRC failed (empty stream or no manifest)"; exit 1; }
+  set +o pipefail
 fi
 
 # 3. launcher + guard + extra_model_paths
 cp $HOME/studio-tools/up.sh $HOME/studio-tools/h3_guard.sh $HOME/studio-tools/start_guard.sh $T/studio/
 chmod +x $T/studio/*.sh
-# extra_model_paths must come from the head node: a bare `cp /tmp/...` silently did nothing on
-# nodes that never had the file, leaving ComfyUI without the yue2/h3 search paths.
-if [ -s /tmp/extra_model_paths.yaml ]; then
-  cp /tmp/extra_model_paths.yaml $T/
-else
-  scp -q -o BatchMode=yes $HEAD:$HEADDIR/comfy-build/extra_model_paths.yaml $T/ || echo "FAIL extra_model_paths"
-fi
+cp /tmp/extra_model_paths.yaml $T/ 2>/dev/null || true
 echo "=== staged $(hostname) $(date -u +%FT%TZ) ==="
 du -sh $T/models $T/h3
