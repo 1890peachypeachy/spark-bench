@@ -147,6 +147,9 @@ ERNIE55_HEAD="${ERNIE55_HEAD:-spark3}"
 ERNIE55_KIT="${ERNIE55_KIT:-/var/tmp/ernie55/recipe}"
 ERNIE55_WEIGHTS="${ERNIE55_WEIGHTS:-/var/tmp/models/ERNIE-5.5-Flash-Preview}"
 ERNIE55_CTN="ernie55-tp4"
+# ernie55-tf4 ADDED 2026-11-27 (the owner): ERNIE-5.5-Flash-Preview TP4 native TensorFold (feat/ernie55 bb1c1a0, FlashIndexer + DSpark + 6 GiB prompt cache).
+# HOST PROCESSES (no docker): /var/tmp/ernie55/start_tensorfold.sh & stop_tensorfold.sh on spark3.
+ERNIE55_TF_ROOT="${ERNIE55_TF_ROOT:-/var/tmp/ernie55}"
 # 2026-11-20: ATTIC=1 lane (spark-attic lends the display carveout): the recipe overlay compose.attic.yaml mounts atticd's socket + key.
 GLM53_GR8_COMPOSE="docker compose -f compose.yaml -f compose.attic.yaml -f compose.override.yaml"
 #
@@ -234,7 +237,7 @@ launch_detached() {
   local host="$1"; shift
   ssh -f -o ConnectTimeout=10 -o BatchMode=yes "$host" "$@" >/dev/null 2>&1
 }
-docker_names() { sshx "$1" "docker ps --format '{{.Names}}|{{.Image}}' 2>/dev/null; pgrep -f '[i]nkling2-tp4/bin/tensorfold-native' >/dev/null 2>&1 && echo 'inkling2-tp4|host:tensorfold-native'; true"; }
+docker_names() { sshx "$1" "docker ps --format '{{.Names}}|{{.Image}}' 2>/dev/null; pgrep -f '[i]nkling2-tp4/bin/tensorfold-native' >/dev/null 2>&1 && echo 'inkling2-tp4|host:tensorfold-native'; pgrep -f '[e]rnie55/bin/tensorfold-native' >/dev/null 2>&1 && echo 'ernie55-tf4|host:tensorfold-native'; true"; }
 
 # FIXED 2026-09-26: `up` used to leave stale EXITED containers from a prior
 # crash in place, so the recipe's own `docker run`/compose step failed with
@@ -262,6 +265,7 @@ lane_container_names() {
     glm53-tp4|glm53-tp4-ablit) echo "glm53-tf4" ;;
     glm53-gr8)           echo "gr8" ;;
     ernie55-tp4)         echo "ernie55-tp4" ;;
+    ernie55-tf4)         echo "ernie55-tf4" ;;
     glm53-vllm4)         echo "${GLM53_TP4_CTN}-r0 ${GLM53_TP4_CTN}-r1 ${GLM53_TP4_CTN}-r2 ${GLM53_TP4_CTN}-r3" ;;
     glm53-tf2)           echo "glm53-flash-tf" ;;
     comfy-engine)        echo "spark-comfy" ;;
@@ -333,7 +337,7 @@ CENSUS_ON=0
 
 _census_remote_probe() {  # prints all three sections for one node in ONE ssh
   sshx "$1" "docker ps --format '{{.Names}}|{{.Image}}' 2>/dev/null
-pgrep -f '[i]nkling2-tp4/bin/tensorfold-native' >/dev/null 2>&1 && echo 'inkling2-tp4|host:tensorfold-native'; true
+pgrep -f '[i]nkling2-tp4/bin/tensorfold-native' >/dev/null 2>&1 && echo 'inkling2-tp4|host:tensorfold-native'; pgrep -f '[e]rnie55/bin/tensorfold-native' >/dev/null 2>&1 && echo 'ernie55-tf4|host:tensorfold-native'; true
 echo '@@CACHEM@@'
 docker inspect tp4-lane --format '{{range .Mounts}}{{if eq .Destination \"/cache\"}}{{.Source}}{{end}}{{end}}' 2>/dev/null
 echo '@@GLMCMD@@'
@@ -368,9 +372,9 @@ census_reset() { [[ -n "$CENSUS_DIR" ]] && rm -rf "$CENSUS_DIR" 2>/dev/null; CEN
 node_occupants() {
   local node="$1" out lanes=""
   if [[ $CENSUS_ON -eq 1 ]]; then
-    out="$(census_section "$node" "" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-1017-tf|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tp4[|]' || true)"
+    out="$(census_section "$node" "" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-1017-tf|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tp4[|]|^ernie55-tf4[|]' || true)"
   else
-    out="$(docker_names "$node" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-1017-tf|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tp4[|]' || true)"
+    out="$(docker_names "$node" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^tp4-lane[|]|dsv41-1017-tf|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tp4[|]|^ernie55-tf4[|]' || true)"
   fi
   [[ -z "$out" ]] && { echo ""; return; }
   echo "$out" | grep -qE '^dsv41-tf2-lane[|]'    && lanes="$lanes dsv41-tf2"
@@ -381,6 +385,7 @@ node_occupants() {
   echo "$out" | grep -qE '^tp4-lane[|]'         && { if [[ "$(tf4_lane_variant "$node")" == ablit ]]; then lanes="$lanes dsv41-tf4-ablit"; else lanes="$lanes dsv41-tf4"; fi; }
   echo "$out" | grep -qE '^inkling2-tp4[|]'       && lanes="$lanes inkling2-tp4"
   echo "$out" | grep -qE '^ernie55-tp4[|]'        && lanes="$lanes ernie55-tp4"
+  echo "$out" | grep -qE '^ernie55-tf4[|]'        && lanes="$lanes ernie55-tf4"
   # glm family stays mutually exclusive (an image string can match both arms).
   if   echo "$out" | grep -qE '^(gr8|glm53-4x-spark)[|]'; then
     lanes="$lanes glm53-gr8"
@@ -511,7 +516,7 @@ census() {
   echo "  per-node containers (authoritative for occupancy):"
   local n o
   for n in spark1 spark2 spark3 spark4; do
-    o="$(docker_names "$n" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|dsv41-1017-tf|sglang|glm53|^inkling2-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tp4[|]' || true)"
+    o="$(docker_names "$n" | grep -E 'comfy-studio|spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|dsv41-1017-tf|sglang|glm53|^inkling2-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tp4[|]|^ernie55-tf4[|]' || true)"
     if [[ -z "$o" ]]; then printf '    %-8s %s(free)%s\n' "$n" "$D" "$N"
     else printf '    %-8s %s\n' "$n" "$(echo "$o" | paste -sd' ' -)"; fi
   done
@@ -544,15 +549,15 @@ lane_nodes() {
     glm53-tp3)       echo "spark1 spark3 spark4" ;;
     glm53-tp4|glm53-tp4-ablit) echo "spark1 spark2 spark3 spark4" ;;
     glm53-gr8)       echo "spark1 spark2 spark3 spark4" ;;
-    inkling2-tp4|ernie55-tp4) echo "spark1 spark2 spark3 spark4" ;;
+    inkling2-tp4|ernie55-tp4|ernie55-tf4) echo "spark1 spark2 spark3 spark4" ;;
     glm53-vllm4)     echo "spark1 spark2 spark3 spark4" ;;
     glm53-tf2)       echo "spark3 spark4" ;;
     *) return 1 ;;
   esac
 }
 
-lane_endpoint() { case "$1" in comfy-studio-4x) echo "spark1 100.106.81.35:8188 | spark2 100.71.248.116:8188 | spark3 100.99.120.29:8188 | spark4 100.91.114.22:8188" ;; comfy-engine) echo "$COMFY_URL" ;; dsv41-tf2) echo "$TF2_ENDPOINT" ;; dsv41-tf3) echo "$TF3_ENDPOINT" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-vllm4|glm53-tf2|inkling2-tp4|ernie55-tp4) echo "$GLM53_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
-lane_model_id() { case "$1" in comfy-studio-4x) echo "comfyui-0.38.1(h3+qwen-image-2.1+minimax-h3)" ;; comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; dsv41-tf2|dsv41-tf3) echo "$TF2_MODEL" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-vllm4|glm53-tf2|inkling2-tp4|ernie55-tp4) echo "$GLM53_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
+lane_endpoint() { case "$1" in comfy-studio-4x) echo "spark1 100.106.81.35:8188 | spark2 100.71.248.116:8188 | spark3 100.99.120.29:8188 | spark4 100.91.114.22:8188" ;; comfy-engine) echo "$COMFY_URL" ;; dsv41-tf2) echo "$TF2_ENDPOINT" ;; dsv41-tf3) echo "$TF3_ENDPOINT" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-vllm4|glm53-tf2|inkling2-tp4|ernie55-tp4|ernie55-tf4) echo "$GLM53_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
+lane_model_id() { case "$1" in comfy-studio-4x) echo "comfyui-0.38.1(h3+qwen-image-2.1+minimax-h3)" ;; comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; dsv41-tf2|dsv41-tf3) echo "$TF2_MODEL" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-gr8|glm53-vllm4|glm53-tf2|inkling2-tp4|ernie55-tp4|ernie55-tf4) echo "$GLM53_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
 
 # ── Lane inventory (single source of truth for the sparkDash lane panel) ─────
 # 2026-10-25 (the owner): dsv41-tf4-ablit (EXL3 + Keys) is the DEFAULT lane and co-tenants with comfy-studio-4x.
@@ -576,7 +581,7 @@ lane_model_id() { case "$1" in comfy-studio-4x) echo "comfyui-0.38.1(h3+qwen-ima
 #   3. TP3 DeepSeek OR GLM + Imagination Studio on spark2:        dsv41-tf3 / glm53-tp3 (spark1/3/4; spark2 free)
 #   4. TP2 DeepSeek OR GLM + Imagination Studio TP2:              dsv41-tf2 / glm53-tf2 (spark3+4; spark2 + spark1 for Studio)
 # dsv41-tf3 = Mia TP3 SGLang recipe (fleet port, /var/tmp/dsv41-tf3 on spark3).
-ALL_LANE_IDS="comfy-engine comfy-studio-4x dsv41-tf4-ablit dsv41-tf4 dsv41-native glm53-tp3 glm53-tp4 glm53-tf2 glm53-gr8 inkling2-tp4 ernie55-tp4 studio-12 studio-2"
+ALL_LANE_IDS="comfy-engine comfy-studio-4x dsv41-tf4-ablit dsv41-tf4 dsv41-native glm53-tp3 glm53-tp4 glm53-tf2 glm53-gr8 inkling2-tp4 ernie55-tf4 ernie55-tp4 studio-12 studio-2"
 
 # ── lane labels (display only; NOT identity) ─────────────────────────────────
 # The id stays the stable key every script and caller uses. The label answers the
@@ -598,6 +603,7 @@ lane_label() {
     glm53-tp4-ablit) echo "GLM-5.3-Flash · TensorFold TP4 · EXL3 4bpw ABLITERATED (ABLIT=1)";;
     glm53-tf2)       echo "GLM-5.3-Flash · TensorFold TP2 · EXL3 (2 nodes)";;
     glm53-gr8)       echo "GLM-5.3 · gr8 v3.2.1 engine · exlr8 bit280 2.80bpw · TP4 · ctx 1M, 8 chats (EXCLUSIVE, kindlingai v1.1.1 a3f44a0)";;
+    ernie55-tf4)     echo "ERNIE-5.5-Flash-Preview · TensorFold-native TP4 · SM121a MMA + FlashIndexer + DSpark · ctx 256k, 6 GiB prompt cache, 4 pooled slots (host procs, 1890peachypeachy/TensorFold@feat/ernie55)";;
     ernie55-tp4)     echo "ERNIE-5.5-Flash-Preview · vLLM 0.34 + vLLM-ERNIE · TP4, W4A8 experts, DSpark k=3 · ctx 256k, 16 seqs (EXCLUSIVE, recipe 1890peachypeachy/ERNIE-5.5-Flash-Preview-4x-DGX-Sparks)";;
     inkling2-tp4)    echo "Inkling-2-Small · TensorFold-native TP4 · DSpark + vision · ctx 256k, 4 streams (host procs, EXCLUSIVE, swbiggart v0.3)";;
     glm53-vllm4)     echo "GLM-5.3-Flash · vLLM TP4 · knapcio/Mia recipe (kit glm53-recipe-tp4)";;
@@ -1181,6 +1187,18 @@ TF3_MODEL="deepseek-v4.1-flash"
 # so switching lanes is a restart (~2 min), not a re-patch.
 TF4_ABLIT_CACHE="${TF4_ABLIT_CACHE:-/var/tmp/tf1017/cache-ablit}"
 TF4_ABLIT_CONFIG="${TF4_ABLIT_CONFIG:-$TF4_ROOT/config.spark-fleet-ablit.env}"
+TF4_CACHE="${TF4_CACHE:-$TF4_ROOT/cache}"
+# The patched caches are built FROM the stock ones (models/dsv41-exl3-3.5bpw-tf/ablit_node.sh). A node that lost its
+# stock cache cannot be patched; a node that lost the patched copy must be re-patched, not re-started.
+TF4_ABLIT_BUILD_ON="${TF4_ABLIT_BUILD_ON:-spark3}"
+TF4_ABLIT_BUILD_DIR="${TF4_ABLIT_BUILD_DIR:-/var/tmp/tf1017-ablit}"
+
+# What cache state a node is in, read without starting anything: "ranks=<n[,n]|none> tok=<0|1>".
+# Runs the loop REMOTELY: SSH_OPTS carries -n, so stdin cannot be used to feed the script.
+TF4_CACHE_PROBE_SRC='d=$1; r=""; for f in "$d"/rank-cache/rank*of4-*.bin; do [ -s "$f" ] || continue; b=${f##*/}; n=${b#rank}; r="${r:+$r,}${n%%of4-*}"; done; if [ -s "$d/dsv41_token_map.json" ]; then t=1; else t=0; fi; echo "ranks=${r:-none} tok=$t"'
+tf4_cache_probe() {  # node dir -> "ranks=<n[,n]|none> tok=<0|1>"; empty output = node unreachable
+  sshx "$1" "bash -c '$TF4_CACHE_PROBE_SRC' _ '$2'" 2>/dev/null
+}
 
 
 # ── dsv41-native: Mia's TensorFold recipe on the ORIGINAL DeepSeek-V4.1-Flash-1017 weights, ABLIT=1 ──
@@ -1258,25 +1276,48 @@ dsv41_tf4_ablit_up() {
   cleanup_dead_containers "$lane"
   ok "dead containers cleared (if any)"
 
-  step "ablit caches" "patched rank caches present on all four nodes ($TF4_ABLIT_CACHE)"
-  local n missing=""
+  step "ablit caches" "one patched rank cache per rank + token map, on all four nodes ($TF4_ABLIT_CACHE)"
+  # FIXED 2026-11-29: the old check was `test -s $(ls … | head -1)`. With no match the remote `ls` prints nothing, so
+  # the remote word becomes `test -s` — a one-argument string test, and "-s" is non-empty — and the check PASSED on an
+  # empty cache. That is how spark4 (rank 1) and spark2 (rank 3) reached `start` with no caches, died with
+  # "FileNotFound", and left spark1 and spark3 waiting. Probe every node, name the rank each node actually holds, and
+  # refuse unless the four nodes hold ranks 0,1,2,3 exactly.
+  local n pa ps bad="" seen="" stock_missing="" ranks
   for n in $(lane_nodes "$lane"); do
-    sshx "$n" "test -s \$(ls $TF4_ABLIT_CACHE/rank-cache/rank*.bin | head -1)" >/dev/null 2>&1 || missing="$missing $n"
+    pa="$(tf4_cache_probe "$n" "$TF4_ABLIT_CACHE")"
+    ps="$(tf4_cache_probe "$n" "$TF4_CACHE")"
+    if [[ -z "$pa" ]]; then bad="$bad ${n}(unreachable)"; continue; fi
+    case "$pa" in
+      ranks=none*) bad="$bad ${n}(no patched rank cache)" ;;
+      *) seen="$seen $(sed -e 's/^ranks=//' -e 's/ tok=.*//' <<<"$pa" | tr ',' ' ')" ;;
+    esac
+    [[ "$pa" == *tok=0* ]] && bad="$bad ${n}(no dsv41_token_map.json)"
+    [[ "$ps" == ranks=none* || -z "$ps" ]] && stock_missing="$stock_missing $n"
   done
-  if [[ -n "$missing" ]]; then
-    note_fail "ablit-caches" "no patched rank cache on:$missing"
-    NEXT_CMD="bash ~/recipe-db/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/runs/2026-10-18-1017-tensorfold-uncensored/tools/ablit_all.sh   # builds cache-ablit on all four"
+  ranks="$(printf '%s' "$seen" | tr ' ' $'\n' | grep -v '^$' | sort -n | tr $'\n' ' ' | sed -e 's/ *$//' -e 's/^ *//')"
+  if [[ -n "$bad" ]]; then
+    note_fail "ablit-caches" "patched caches incomplete:$bad"
+    if [[ -n "$stock_missing" ]]; then
+      NEXT_CMD="ssh $TF4_ABLIT_BUILD_ON 'cd $TF4_RECIPE && DSV41_CONFIG=$TF4_CONFIG bash scripts/serve.sh inputs'   # stock cache missing on:$stock_missing ; then: ssh $TF4_ABLIT_BUILD_ON 'bash $TF4_ABLIT_BUILD_DIR/ablit_all.sh'"
+    else
+      NEXT_CMD="ssh $TF4_ABLIT_BUILD_ON 'bash $TF4_ABLIT_BUILD_DIR/ablit_all.sh'   # re-patches the missing ranks from the stock caches"
+    fi
     result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL"; return 1
   fi
-  ok "patched caches present on all four"
+  if [[ "$ranks" != "0 1 2 3" ]]; then
+    note_fail "ablit-caches" "patched rank caches found: [${ranks:-none}] — one rank per node, together 0 1 2 3"
+    NEXT_CMD="ssh $TF4_ABLIT_BUILD_ON 'bash $TF4_ABLIT_BUILD_DIR/ablit_all.sh'   # builds only the absent ranks"
+    result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL"; return 1
+  fi
+  ok "ranks 0 1 2 3 each hold their own patched cache + token map"
 
-  step "preflight" "serve.sh preflight with the ablit config (every file rank 0 opens)"
-  if ! timeout_run 120 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_ABLIT_CONFIG bash scripts/serve.sh preflight" >/dev/null 2>&1; then
-    note_fail "preflight" "rank 0 is missing files for the ablit config — nothing was started"
+  step "preflight" "serve.sh preflight with the ablit config — every file each of the four ranks opens, on its own node"
+  if ! timeout_run 180 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_ABLIT_CONFIG bash scripts/serve.sh preflight" >/dev/null 2>&1; then
+    note_fail "preflight" "at least one rank is missing files for the ablit config — nothing was started"
     NEXT_CMD="ssh $DSV41_HEAD_HOST 'cd $TF4_RECIPE && DSV41_CONFIG=$TF4_ABLIT_CONFIG bash scripts/serve.sh preflight'"
     result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL"; return 1
   fi
-  ok "preflight clean"
+  ok "preflight clean on all four ranks"
 
   step "start" "serve.sh start on the ablit config (ranks 3,2,1 then 0)"
   if ! timeout_run 900 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_ABLIT_CONFIG bash scripts/serve.sh start" >/dev/null 2>&1; then
@@ -1346,9 +1387,9 @@ dsv41_tf4_up() {
   cleanup_dead_containers "$lane"
   ok "dead containers cleared (if any)"
 
-  step "preflight" "serve.sh preflight on $DSV41_HEAD_HOST (every file rank 0 opens)"
-  if ! timeout_run 120 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_CONFIG bash scripts/serve.sh preflight" >/dev/null 2>&1; then
-    note_fail "preflight" "rank 0 is missing files (weights/cache/kit/engine) — nothing was started"
+  step "preflight" "serve.sh preflight on $DSV41_HEAD_HOST — every file each of the four ranks opens, on its own node"
+  if ! timeout_run 180 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_CONFIG bash scripts/serve.sh preflight" >/dev/null 2>&1; then
+    note_fail "preflight" "at least one rank is missing files (weights/cache/kit/engine) — nothing was started"
     NEXT_CMD="ssh $DSV41_HEAD_HOST 'cd $TF4_RECIPE && DSV41_CONFIG=$TF4_CONFIG bash scripts/serve.sh preflight'"
     result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL"; return 1
   fi
@@ -3124,6 +3165,84 @@ ernie55_tp4_down() {
   return 0
 }
 
+
+# ── ERNIE-5.5-Flash-Preview TensorFold-native TP4 (ernie55-tf4, added 2026-11-27) ──
+ernie55_tf4_up() {
+  local lane="ernie55-tf4" n miss=""
+  STEPS=5; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "occupancy" "$(lane_nodes "$lane")"
+  local conflict; conflict="$(occupancy_conflict "$lane")"
+  if [[ -n "$conflict" ]]; then
+    note_fail "occupancy" "nodes already taken:$conflict"
+    NEXT_CMD="spark-lane rotate $lane   # parks the conflicting lanes, then brings this one up"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "all required nodes free"
+
+  step "preflight" "tensorfold-native binary + launcher on $ERNIE55_HEAD; weights visible on every node"
+  if ! sshx "$ERNIE55_HEAD" "test -x $ERNIE55_TF_ROOT/start_tensorfold.sh && test -x $ERNIE55_TF_ROOT/bin/tensorfold-native" >/dev/null 2>&1; then
+    note_fail "preflight" "ERNIE TensorFold kit not staged at $ERNIE55_HEAD:$ERNIE55_TF_ROOT"
+    NEXT_CMD="ssh $ERNIE55_HEAD 'ls -la $ERNIE55_TF_ROOT $ERNIE55_TF_ROOT/bin'"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "test -x $ERNIE55_TF_ROOT/bin/tensorfold-native && test -s $ERNIE55_WEIGHTS/config.json" >/dev/null 2>&1 || miss="$miss $n"
+  done
+  if [[ -n "$miss" ]]; then
+    note_fail "preflight" "ERNIE TensorFold binary or weights missing on:$miss"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "binary + weights staged on all 4 nodes"
+
+  step "already up?" "is $GLM53_ENDPOINT already serving completions?"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]] && canary_gr8 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
+    ok "already serving — no change made (and no restart)"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+  fi
+  ok "not serving yet"
+
+  step "start" "$ERNIE55_TF_ROOT/start_tensorfold.sh on $ERNIE55_HEAD (ranks 3,2,1,0 + FlashIndexer + DSpark, waits for /v1/models)"
+  if ! timeout_run "${ERNIE55_START_TIMEOUT:-900}" ssh -n -o ConnectTimeout=10 -o BatchMode=yes -o ServerAliveInterval=30 "$ERNIE55_HEAD" "bash $ERNIE55_TF_ROOT/start_tensorfold.sh" > /tmp/ernie55-tf4-start.$$.log 2>&1; then
+    note_fail "start" "start_tensorfold.sh failed or timed out (full log: /tmp/ernie55-tf4-start.$$.log)"
+    NEXT_CMD="spark-lane logs $lane"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  rm -f /tmp/ernie55-tf4-start.$$.log; ok "start_tensorfold.sh returned READY"
+
+  step "canary" "real chat completion on $GLM53_ENDPOINT"
+  if ! canary_gr8 "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "canary" "chat completion failed"
+    NEXT_CMD="spark-lane logs $lane"
+  fi
+  result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"
+  return $FAILED
+}
+
+ernie55_tf4_down() {
+  local lane="ernie55-tf4" n left=""
+  STEPS=2; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "stop" "$ERNIE55_TF_ROOT/stop_tensorfold.sh on $ERNIE55_HEAD"
+  timeout_run "${DSV41_STOP_TIMEOUT:-120}" ssh -n -o ConnectTimeout=10 -o BatchMode=yes "$ERNIE55_HEAD" "bash $ERNIE55_TF_ROOT/stop_tensorfold.sh" >/dev/null 2>&1 || warn "stop_tensorfold.sh returned non-zero — verifying anyway"
+  ok "stop issued"
+
+  step "verify torn down" "no ernie55 tensorfold-native process on $(lane_nodes "$lane")"
+  sleep 2
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "pgrep -f '[e]rnie55/bin/tensorfold-native' >/dev/null 2>&1" && left="$left $n"
+  done
+  if [[ -n "$left" ]]; then
+    note_fail "torn-down" "ernie55 tensorfold-native still running on:$left"
+    NEXT_CMD="ssh $ERNIE55_HEAD 'bash $ERNIE55_TF_ROOT/stop_tensorfold.sh'"
+    result "$lane" "down" "-" "-"; return 1
+  fi
+  ok "all required nodes released"
+  result "$lane" "down" "-" "-"
+  NEXT_CMD="nothing — nodes released."
+  return 0
+}
+
 # ── stage (TP4 kit deploy, idempotent) ───────────────────────────────────────
 stage_dsv41() {
   local lane="$1" kit repo branch envf builder
@@ -3285,7 +3404,7 @@ print(" ".join(k if v in files else k.upper()+"-MISSING" for k,v in want.items()
   # glm53-tf2/tf3/tp4: TensorFold is reasoning-first — the generic canary's 8-token
   # budget returns content=None on it. Use the enable_thinking:false variant for real proof.
   case "$lane" in
-    glm53-gr8|glm53-vllm4|ernie55-tp4) canary_gr8 "$ep" "$model" ;;
+    glm53-gr8|glm53-vllm4|ernie55-tp4|ernie55-tf4) canary_gr8 "$ep" "$model" ;;
     glm53-tf2|glm53-tp3|glm53-tp4|glm53-tp4-ablit|inkling2-tp4|dsv41-native|dsv41-tf4|dsv41-tf4-ablit) canary_tf2 "$ep" "$model" ;;
     *)                             canary "$ep" "$model" ;;
   esac
@@ -3307,6 +3426,7 @@ spark-lane — one-shot lane bring-up / teardown / rotation (DGX Spark fleet)
   spark-lane stage dsv41-tp3|dsv41-tp4   clone + fleet profile + weight check (no serve)
 
 lanes:
+  ernie55-tf4       spark1-4      ERNIE-5.5-Flash-Preview TensorFold-native TP4 (host procs, FlashIndexer+DSpark, 6GiB cache) -> :8888
   ernie55-tp4       spark1-4      ERNIE-5.5-Flash-Preview vLLM TP4 (docker, EXCLUSIVE) -> :8888, name GLM-5.3-Flash-EXL3, ctx 256k
   inkling2-tp4      spark1-4      Inkling-2-Small TensorFold TP4 (host procs, EXCLUSIVE) -> :8888, name GLM-5.3-Flash-EXL3, ctx 256k
   comfy-engine      spark2        ComfyUI music/image/design/video -> $COMFY_URL
@@ -3355,11 +3475,11 @@ case "$ACT" in
   up)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_up ;; comfy-studio-4x) comfy_studio_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tp4) ernie55_tp4_up ;; glm53-vllm4) glm53_vllm4_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-native) dsv41_native_up ;; dsv41-tf4) dsv41_tf4_up ;; dsv41-tf4-ablit) dsv41_tf4_ablit_up ;; dsv41-tf2) dsv41_tf2_up ;; dsv41-tf3) dsv41_tf3_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) dsv41_up "$LANE" ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_up ;; comfy-studio-4x) comfy_studio_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tf4) ernie55_tf4_up ;; ernie55-tp4) ernie55_tp4_up ;; glm53-vllm4) glm53_vllm4_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-native) dsv41_native_up ;; dsv41-tf4) dsv41_tf4_up ;; dsv41-tf4-ablit) dsv41_tf4_ablit_up ;; dsv41-tf2) dsv41_tf2_up ;; dsv41-tf3) dsv41_tf3_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) dsv41_up "$LANE" ;; esac ;;
   down)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_down ;; comfy-studio-4x) comfy_studio_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-gr8) glm53_gr8_down ;; inkling2-tp4) inkling2_tp4_down ;; ernie55-tp4) ernie55_tp4_down ;; glm53-vllm4) glm53_vllm4_down ;; glm53-tf2) glm53_tf2_down ;; dsv41-native) dsv41_native_down ;; dsv41-tf4) dsv41_tf4_down ;; dsv41-tf4-ablit) dsv41_tf4_ablit_down ;; dsv41-tf2) dsv41_tf2_down ;; dsv41-tf3) dsv41_tf3_down ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) dsv41_down "$LANE" ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_down ;; comfy-studio-4x) comfy_studio_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-gr8) glm53_gr8_down ;; inkling2-tp4) inkling2_tp4_down ;; ernie55-tf4) ernie55_tf4_down ;; ernie55-tp4) ernie55_tp4_down ;; glm53-vllm4) glm53_vllm4_down ;; glm53-tf2) glm53_tf2_down ;; dsv41-native) dsv41_native_down ;; dsv41-tf4) dsv41_tf4_down ;; dsv41-tf4-ablit) dsv41_tf4_ablit_down ;; dsv41-tf2) dsv41_tf2_down ;; dsv41-tf3) dsv41_tf3_down ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) dsv41_down "$LANE" ;; esac ;;
   verify)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -3399,6 +3519,7 @@ case "$ACT" in
       glm53-tp3) kit="$GLM53_TP3_KIT"; host="$GLM53_TP3_HEAD" ;;
       glm53-tp4|glm53-tp4-ablit) kit="$GLM53_TP4_TF_KIT"; host="$GLM53_TP4_TF_HEAD" ;;
       glm53-gr8) echo "${B}gr8 head log on $GLM53_GR8_HEAD${N} (tail ${TAIL:-40})"; sshx "$GLM53_GR8_HEAD" "docker logs --tail ${TAIL:-40} glm53-4x-spark 2>&1"; exit 0 ;;
+      ernie55-tf4) echo "${B}ernie55-tf4 head log on $ERNIE55_HEAD${N} (tail ${TAIL:-40})"; sshx "$ERNIE55_HEAD" "tail -n ${TAIL:-40} $ERNIE55_TF_ROOT/logs/tf_ernie_r0.log 2>&1"; exit 0 ;;
       ernie55-tp4) echo "${B}ernie55 head log on $ERNIE55_HEAD${N} (tail ${TAIL:-40})"; sshx "$ERNIE55_HEAD" "docker logs --tail ${TAIL:-40} $ERNIE55_CTN 2>&1"; exit 0 ;;
       glm53-vllm4) kit="$GLM53_TP4_KIT"; host="$GLM53_HEAD_HOST" ;;
       glm53-tf2) kit="$GLM53_TF2_KIT"; host="$GLM53_TF2_HEAD" ;;
