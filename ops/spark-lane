@@ -191,6 +191,18 @@ ENGINE_MAX_WAIT="${ENGINE_MAX_WAIT:-10800}"  # ceiling for a COLD bring-up (imag
 COMFY_WAIT="${COMFY_WAIT:-420}"
 
 SSH_OPTS="-n -o ConnectTimeout=10 -o BatchMode=yes"
+# Guard-only run (`spark-lane check <lane>`, or SPARK_LANE_DRY=1): every read-only guard a lane has is exercised, and
+# nothing is started, stopped or cleaned. This exists because a guard that only runs at the start of a real bring-up
+# is a guard nobody can test — the fleet pays for the test with a lane cycle. In DRY mode occupancy is reported as
+# free (otherwise every check of a lane on a busy node would stop at step 1), dead-container cleanup is skipped, and
+# `timeout_run`/`launch_detached` print the command instead of running it.
+DRY="${SPARK_LANE_DRY:-}"
+dry_guard_done() {  # LANE → true (and reports PASS) only in DRY mode, after the lane's guards have run
+  [[ -n "$DRY" ]] || return 1
+  info "dry run: every guard passed — nothing started, stopped or cleaned"
+  result "$1" "check" "$(lane_endpoint "$1")" "$(lane_model_id "$1")"
+  return 0
+}
 
 # ── output helpers ───────────────────────────────────────────────────────────
 if [[ -t 1 ]]; then B=$'\033[1m'; G=$'\033[32m'; R=$'\033[31m'; Y=$'\033[33m'; D=$'\033[2m'; N=$'\033[0m'
@@ -235,6 +247,7 @@ nfs_export_ok() { sshx "$1" "systemctl is-active --quiet nfs-server && showmount
 # remote job still detaches via its own setsid/nohup + fd redirects (callers do).
 launch_detached() {
   local host="$1"; shift
+  if [[ -n "$DRY" ]]; then info "dry run: would launch on $host: $*"; return 0; fi
   ssh -f -o ConnectTimeout=10 -o BatchMode=yes "$host" "$@" >/dev/null 2>&1
 }
 docker_names() { sshx "$1" "docker ps --format '{{.Names}}|{{.Image}}' 2>/dev/null; pgrep -f '[i]nkling2-tp4/bin/tensorfold-native' >/dev/null 2>&1 && echo 'inkling2-tp4|host:tensorfold-native'; pgrep -f '[e]rnie55/bin/tensorfold-native' >/dev/null 2>&1 && echo 'ernie55-tf4|host:tensorfold-native'; true"; }
@@ -275,6 +288,7 @@ lane_container_names() {
 
 cleanup_dead_containers() {
   local lane="$1" n dead names pattern
+  [[ -n "$DRY" ]] && return 0   # guard-only run: removing containers is a mutation
   names="$(lane_container_names "$lane")" || return 0
   pattern="^($(echo "$names" | tr ' ' '|'))\$"
   for n in $(lane_nodes "$lane"); do
@@ -293,6 +307,7 @@ cleanup_dead_containers() {
 # FIXED 2026-09-25: rotation was broken on the Mac because of this.
 timeout_run() {
   local secs="$1"; shift
+  if [[ -n "$DRY" ]]; then info "dry run: would run (cap ${secs}s): $*"; return 0; fi
   if command -v timeout >/dev/null 2>&1; then
     timeout "$secs" "$@"
     return $?
@@ -725,6 +740,7 @@ status_json() {
 # was silently ignored and `up` launched on top of it (wedge risk).
 occupancy_conflict() {
   local lane="$1" n occ conflict=""
+  [[ -n "$DRY" ]] && { echo ""; return 0; }   # guard-only run: report a busy node, do not stop at it
   for n in $(lane_nodes "$lane"); do
     occ="$(node_occupants "$n")"
     # Report every OTHER tenant on the node, not just the top-precedence one.
@@ -797,10 +813,14 @@ comfy_engine_up() {
   step "already up?" "is $COMFY_URL already serving?"
   local pre; pre="$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$COMFY_URL/system_stats")"
   if [[ "$pre" == "200" ]]; then
-    ok "already serving — no change made (and no restart)"
-    NEXT_CMD="nothing"
-    result "comfy-engine" "up" "$COMFY_URL" "$(lane_model_id comfy-engine)" "(already up, unchanged)"
-    return 0
+    if [[ -n "$DRY" ]]; then
+      info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+    else
+      ok "already serving — no change made (and no restart)"
+      NEXT_CMD="nothing"
+      result "comfy-engine" "up" "$COMFY_URL" "$(lane_model_id comfy-engine)" "(already up, unchanged)"
+      return 0
+    fi
   fi
   ok "not serving — safe to start"
 
@@ -812,10 +832,14 @@ comfy_engine_up() {
     blockers="${blockers:+$blockers }$o"
   done
   if [[ -n "$blockers" ]]; then
-    note_fail "occupancy" "$COMFY_HOST is held by: $blockers"
-    NEXT_CMD="$(comfy_park_hint "$blockers")"
-    result "comfy-engine" "up" "$COMFY_URL" "$(lane_model_id comfy-engine)"
-    return 1
+    if [[ -n "$DRY" ]]; then
+      warn "dry run: $COMFY_HOST is held by: $blockers — up would refuse here; guards below still run"
+    else
+      note_fail "occupancy" "$COMFY_HOST is held by: $blockers"
+      NEXT_CMD="$(comfy_park_hint "$blockers")"
+      result "comfy-engine" "up" "$COMFY_URL" "$(lane_model_id comfy-engine)"
+      return 1
+    fi
   fi
   ok "$COMFY_HOST free"
 
@@ -828,6 +852,7 @@ comfy_engine_up() {
   fi
   ok "up.sh present"
 
+  dry_guard_done "${lane:-comfy-engine}" && return 0
   step "start" "running the recipe up.sh"
   if ! sshx "$COMFY_HOST" "$COMFY_DIR/up.sh" >/dev/null 2>&1; then
     warn "up.sh returned non-zero — still judging by health below"
@@ -953,6 +978,7 @@ comfy_studio_up() {
   fi
   ok "kit present"
 
+  dry_guard_done "${lane:-comfy-studio-4x}" && return 0
   step "start" "up.sh per node (recipe flags), then the memory guard"
   local failed=""
   for n in $down_nodes; do
@@ -1090,15 +1116,24 @@ dsv41_up() {
   step "already up?" "is $DSV41_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$DSV41_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary "$DSV41_ENDPOINT" "$DSV41_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL" "(already up, unchanged)"
-      NEXT_CMD="nothing"
-      return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        if [[ -n "$DRY" ]]; then
+          info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+        else
+          ok "already serving — no change made (and no restart)"
+          result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL" "(already up, unchanged)"
+          NEXT_CMD="nothing"
+          return 0
+        fi
+      fi
     fi
     warn "endpoint answers but the chat canary failed — doing a full bring-up"
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "chain" "build -> share/pack (first time) -> doctor -> serve, detached"
   scp -q -o ConnectTimeout=10 "$HERE/lane-profiles/lane-up-runner.sh" "$DSV41_HEAD_HOST:$kit/spark-lane-run.sh" 2>/dev/null
   if ! sshx "$DSV41_HEAD_HOST" "test -f $kit/spark-lane-run.sh"; then
@@ -1215,6 +1250,7 @@ dsv41_native_up() {
     result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL"; return 1
   fi
   ok "all required nodes free"
+  dry_guard_done "$lane" && return 0
   step "start" "ABLIT=$NATIVE_ABLIT start.sh in $NATIVE_KIT (first ablit start bakes ~300 GB rank caches; later starts reuse them)"
   if ! timeout_run 3000 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $NATIVE_KIT && ABLIT=$NATIVE_ABLIT ./start.sh" >/dev/null 2>&1; then
     note_fail "start" "start.sh failed or timed out (3000s)"
@@ -1319,6 +1355,7 @@ dsv41_tf4_ablit_up() {
   fi
   ok "preflight clean on all four ranks"
 
+  dry_guard_done "$lane" && return 0
   step "start" "serve.sh start on the ablit config (ranks 3,2,1 then 0)"
   if ! timeout_run 900 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_ABLIT_CONFIG bash scripts/serve.sh start" >/dev/null 2>&1; then
     note_fail "start" "serve.sh start failed or timed out (900s)"
@@ -1395,6 +1432,7 @@ dsv41_tf4_up() {
   fi
   ok "preflight clean"
 
+  dry_guard_done "$lane" && return 0
   step "start" "serve.sh start (ranks 3,2,1 then 0; waits for /v1/models and a 4-token chat)"
   if ! timeout_run 900 ssh $SSH_OPTS "$DSV41_HEAD_HOST" "cd $TF4_RECIPE && DSV41_CONFIG=$TF4_CONFIG bash scripts/serve.sh start" >/dev/null 2>&1; then
     note_fail "start" "serve.sh start failed or timed out (900s)"
@@ -1472,6 +1510,7 @@ dsv41_tf2_up() {
   fi
   ok "precheck clean"
 
+  dry_guard_done "$lane" && return 0
   step "start" "serve_tp2.sh start (rank 1 spark4, then rank 0 spark3; waits for /v1/models)"
   if ! timeout_run 900 ssh $SSH_OPTS spark3 "cd $TF2_LAUNCH && DSV41_CONFIG=$TF2_CONFIG bash serve_tp2.sh start" >/dev/null 2>&1; then
     note_fail "start" "serve_tp2.sh start failed or timed out (900s)"
@@ -1567,14 +1606,19 @@ studio_12_up() {
   if [[ "$code" != "200" ]]; then
     info "leader answered '${code:-nothing}' — starting it (~/bin/start-studio.sh, detached)"
     launch_detached "$STUDIO_LEADER" "nohup setsid bash \$HOME/bin/start-studio.sh >> \$HOME/logs/studio-app.log 2>&1 < /dev/null &"
-    local i; for i in $(seq 1 24); do sleep 5; code="$(studio_leader_http)"; [[ "$code" == "200" ]] && break; done
+    local i; for i in $(seq 1 24); do [[ -n "$DRY" ]] && break; sleep 5; code="$(studio_leader_http)"; [[ "$code" == "200" ]] && break; done
   fi
   if [[ "$code" != "200" ]]; then
-    note_fail "leader" "Studio on $STUDIO_LEADER did not answer 200 (got '${code:-none}')"
-    NEXT_CMD="ssh $STUDIO_LEADER 'tail -40 ~/logs/studio-app.log'"
-    result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
+    if [[ -n "$DRY" ]]; then
+      warn "dry run: leader not answering ('${code:-none}') — it would be started; continuing with the guards"
+    else
+      note_fail "leader" "Studio on $STUDIO_LEADER did not answer 200 (got '${code:-none}')"
+      NEXT_CMD="ssh $STUDIO_LEADER 'tail -40 ~/logs/studio-app.log'"
+      result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
+    fi
+  else
+    ok "leader up (HTTP 200)"
   fi
-  ok "leader up (HTTP 200)"
 
   step "worker free" "$STUDIO_WORKER_NODE must not be held by an LLM lane (Studio + a model share its GPU)"
   local occ o blockers=""
@@ -1583,9 +1627,13 @@ studio_12_up() {
     case "$o" in comfy-studio-4x|llm-lane-unknown) ;; *) blockers="${blockers:+$blockers }$o" ;; esac
   done
   if [[ -n "$blockers" ]]; then
-    note_fail "worker free" "$STUDIO_WORKER_NODE is held by: $blockers"
-    NEXT_CMD="spark-lane down ${blockers%% *}   # then: spark-lane up $lane   (or: spark-lane rotate $lane)"
-    result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
+    if [[ -n "$DRY" ]]; then
+      warn "dry run: $STUDIO_WORKER_NODE is held by: $blockers — up would refuse here; guards below still run"
+    else
+      note_fail "worker free" "$STUDIO_WORKER_NODE is held by: $blockers"
+      NEXT_CMD="spark-lane down ${blockers%% *}   # then: spark-lane up $lane   (or: spark-lane rotate $lane)"
+      result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
+    fi
   fi
   ok "$STUDIO_WORKER_NODE free"
 
@@ -1596,6 +1644,8 @@ studio_12_up() {
     result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
   fi
   ok "environment present"
+
+  dry_guard_done "$lane" && return 0
 
   step "register" "$STUDIO_WORKER_ADDR in the Studio's Sparks list, then update + start"
   local st; st="$(studio_worker_state)"
@@ -1682,11 +1732,15 @@ studio_2_up() {
   else
     info "leader answered '${code:-nothing}' — starting ~/bin/start-studio.sh (detached)"
     launch_detached "$STUDIO_LEADER" "mkdir -p \$HOME/logs; nohup setsid bash \$HOME/bin/start-studio.sh >> \$HOME/logs/studio-app.log 2>&1 < /dev/null &"
-    local i; for i in $(seq 1 24); do sleep 5; code="$(studio_leader_http)"; [[ "$code" == "200" ]] && break; done
+    local i; for i in $(seq 1 24); do [[ -n "$DRY" ]] && break; sleep 5; code="$(studio_leader_http)"; [[ "$code" == "200" ]] && break; done
     if [[ "$code" != "200" ]]; then
-      note_fail "leader" "Studio on $STUDIO_LEADER did not answer 200 (got '${code:-none}')"
-      NEXT_CMD="ssh $STUDIO_LEADER 'tail -40 ~/logs/studio-app.log'"
-      result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
+      if [[ -n "$DRY" ]]; then
+        warn "dry run: leader not answering ('${code:-none}') — it would be started; continuing with the guards"
+      else
+        note_fail "leader" "Studio on $STUDIO_LEADER did not answer 200 (got '${code:-none}')"
+        NEXT_CMD="ssh $STUDIO_LEADER 'tail -40 ~/logs/studio-app.log'"
+        result "$lane" "up" "$STUDIO_URL" "imagination-studio"; return 1
+      fi
     fi
     ok "leader up (HTTP 200)"
   fi
@@ -1780,6 +1834,7 @@ dsv41_tf3_up() {
   fi
   ok "preflight clean"
 
+  dry_guard_done "$lane" && return 0
   step "start" "start.sh serve on spark3 (drives spark1+spark4 over ssh; waits for the API)"
   if ! timeout_run 1800 ssh $SSH_OPTS spark3 "cd $TF3_RECIPE && ENV_FILE=$TF3_ENV bash start.sh serve" >/dev/null 2>&1; then
     note_fail "start" "start.sh serve failed or timed out (1800s)"
@@ -1904,15 +1959,24 @@ glm53_up() {
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
-      NEXT_CMD="nothing"
-      return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        if [[ -n "$DRY" ]]; then
+          info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+        else
+          ok "already serving — no change made (and no restart)"
+          result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
+          NEXT_CMD="nothing"
+          return 0
+        fi
+      fi
     fi
     warn "endpoint answers but the chat canary failed — doing a full bring-up"
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "$GLM53_CLI start (detached, survives this session)"
   local log="$GLM53_KIT/lane-up-$(date +%Y%m%d-%H%M%S).log"
   launch_detached "$GLM53_HEAD_HOST" "cd $GLM53_KIT && setsid nohup bash $GLM53_CLI start >> $log 2>&1 < /dev/null"
@@ -2046,15 +2110,24 @@ glm53_tf2_up() {
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary_tf2 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
-      NEXT_CMD="nothing"
-      return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        if [[ -n "$DRY" ]]; then
+          info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+        else
+          ok "already serving — no change made (and no restart)"
+          result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
+          NEXT_CMD="nothing"
+          return 0
+        fi
+      fi
     fi
     warn "endpoint answers but the chat canary failed — doing a full bring-up"
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "./start.sh on $GLM53_TF2_HEAD (detached, survives this session)"
   local log="$GLM53_TF2_KIT/lane-up-$(date +%Y%m%d-%H%M%S).log"
   launch_detached "$GLM53_TF2_HEAD" "cd $GLM53_TF2_KIT && setsid nohup bash ./start.sh >> $log 2>&1 < /dev/null"
@@ -2216,15 +2289,24 @@ glm53_tf3_up() {
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary_tf2 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
-      NEXT_CMD="nothing"
-      return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        if [[ -n "$DRY" ]]; then
+          info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+        else
+          ok "already serving — no change made (and no restart)"
+          result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
+          NEXT_CMD="nothing"
+          return 0
+        fi
+      fi
     fi
     warn "endpoint answers but the chat canary failed — doing a full bring-up"
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "./start-tp3.sh on $GLM53_TP3_HEAD (detached, survives this session)"
   local log="$GLM53_TP3_KIT/lane-up-$(date +%Y%m%d-%H%M%S).log"
   launch_detached "$GLM53_TP3_HEAD" "cd $GLM53_TP3_KIT && setsid nohup bash ./start-tp3.sh >> $log 2>&1 < /dev/null"
@@ -2402,15 +2484,24 @@ glm53_tp4_core_up() {
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary_tf2 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
-      NEXT_CMD="nothing"
-      return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        if [[ -n "$DRY" ]]; then
+          info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+        else
+          ok "already serving — no change made (and no restart)"
+          result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
+          NEXT_CMD="nothing"
+          return 0
+        fi
+      fi
     fi
     warn "endpoint answers but the chat canary failed — doing a full bring-up"
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "ABLIT=$ab ./start-tp4.sh on $GLM53_TP4_TF_HEAD (detached, survives this session)"
   local log="$GLM53_TP4_TF_KIT/lane-up-$(date +%Y%m%d-%H%M%S).log"
   launch_detached "$GLM53_TP4_TF_HEAD" "cd $GLM53_TP4_TF_KIT && ABLIT=$ab setsid nohup bash ./start-tp4.sh >> $log 2>&1 < /dev/null"
@@ -2456,7 +2547,8 @@ except Exception: print("")' 2>/dev/null)"
     return 1
   fi
   for n in $(lane_nodes "$lane"); do
-    [[ "$(sshx "$n" "docker ps --filter name=^/glm53-tf4$ -q | wc -l" 2>/dev/null || echo 0)" != "0" ]] && up_ranks=$((up_ranks + 1))
+    rq="$(sshx "$n" "docker ps --filter name=^/glm53-tf4$ -q | wc -l" 2>/dev/null)"; rq="${rq:-0}"
+    [[ "$rq" != "0" ]] && up_ranks=$((up_ranks + 1))
   done
   if [[ $up_ranks -ne 4 ]]; then
     note_fail "identity" "serving $ids but only $up_ranks/4 ranks are up — this is NOT a healthy TP4"
@@ -2636,9 +2728,13 @@ glm53_vllm4_up() {
   step "already up?" "is $GLM53_ENDPOINT already serving?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary_gr8 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
-      return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        ok "already serving — no change made (and no restart)"
+        result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"
+        return 0
+      fi
     fi
     # Zombie head: the endpoint answers but cannot complete a chat. Do NOT fall
     # through into a bring-up. The old ranks are still up holding their allocation,
@@ -2752,6 +2848,7 @@ glm53_vllm4_up() {
   # must be detached with launch_detached (`ssh -f`) — `ssh host "... &"` hangs until the
   # whole remote child chain exits, which would strand this function on the launch line
   # while the lane actually comes up fine behind it.
+  dry_guard_done "$lane" && return 0
   step "start" "$GLM53_TP4_CLI serve on $GLM53_HEAD_HOST (fans out to all 4 ranks)"
   local log="$GLM53_TP4_KIT/lane-up-$(date +%Y%m%d-%H%M%S).log"
   if ! launch_detached "$GLM53_HEAD_HOST" \
@@ -2816,7 +2913,8 @@ except Exception: print("")' 2>/dev/null)"
     return 1
   fi
   for n in $(lane_nodes "$lane"); do
-    [[ "$(sshx "$n" "docker ps --filter name=^/${GLM53_TP4_CTN}-r -q | wc -l" 2>/dev/null || echo 0)" != "0" ]] && up_ranks=$((up_ranks + 1))
+    rq="$(sshx "$n" "docker ps --filter name=^/${GLM53_TP4_CTN}-r -q | wc -l" 2>/dev/null)"; rq="${rq:-0}"
+    [[ "$rq" != "0" ]] && up_ranks=$((up_ranks + 1))
   done
   if [[ $up_ranks -ne 4 ]]; then
     note_fail "identity" "serving $ids but only $up_ranks/4 ranks are up — this is NOT a healthy TP4"
@@ -2918,13 +3016,18 @@ glm53_gr8_up() {
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
     if canary_gr8 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-      ok "already serving — no change made (and no restart)"
-      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+      if [[ -n "$DRY" ]]; then
+        info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+      else
+        ok "already serving — no change made (and no restart)"
+        result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+      fi
     fi
     warn "endpoint answers but the chat canary failed — doing a full bring-up"
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "docker compose up -d on workers ($GLM53_GR8_WORKERS) then head ($GLM53_GR8_HEAD)"
   cleanup_dead_containers "$lane"
   for n in $GLM53_GR8_WORKERS $GLM53_GR8_HEAD; do
@@ -2960,7 +3063,8 @@ except Exception: print("")' 2>/dev/null)"
     result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
   fi
   for n in $(lane_nodes "$lane"); do
-    [[ "$(sshx "$n" "docker ps --filter name=^/glm53-4x-spark\$ -q | wc -l" 2>/dev/null || echo 0)" != "0" ]] && up_ranks=$((up_ranks + 1))
+    rq="$(sshx "$n" "docker ps --filter name=^/glm53-4x-spark\\$ -q | wc -l" 2>/dev/null)"; rq="${rq:-0}"
+    [[ "$rq" != "0" ]] && up_ranks=$((up_ranks + 1))
   done
   if [[ $up_ranks -ne 4 ]]; then
     note_fail "identity" "serving $ids but only $up_ranks/4 ranks are up — NOT a healthy TP4"
@@ -3037,11 +3141,16 @@ inkling2_tp4_up() {
 
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]] && canary_tf2 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-    ok "already serving — no change made (and no restart)"
-    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    if [[ -n "$DRY" ]]; then
+      info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+    else
+      ok "already serving — no change made (and no restart)"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    fi
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "setup.sh start (ranks spark3 head, spark1, spark2, spark4; ~1 min)"
   if ! timeout_run "${INKLING2_START_TIMEOUT:-300}" bash "$INKLING2_SETUP" "$INKLING2_CONF" start > /tmp/inkling2-start.$$.log 2>&1; then
     note_fail "start" "setup.sh start failed or timed out: $(grep -vE 'WARNING' /tmp/inkling2-start.$$.log | tail -2 | tr '\n' ' ' | cut -c1-200)"
@@ -3119,11 +3228,16 @@ ernie55_tp4_up() {
   # Idempotent short-circuit BEFORE anything that could touch a running lane. Nothing above this line mutates the fleet.
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]] && canary_gr8 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-    ok "already serving — no change made (and no restart)"
-    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    if [[ -n "$DRY" ]]; then
+      info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+    else
+      ok "already serving — no change made (and no restart)"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    fi
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "recipe start.sh on $ERNIE55_HEAD (checks 4 nodes, builds image if absent, starts ranks 3,2,1,0, waits for /health; first boot ~minutes)"
   if ! timeout_run "${ERNIE55_START_TIMEOUT:-4200}" ssh -n -o ConnectTimeout=10 -o BatchMode=yes -o ServerAliveInterval=30 "$ERNIE55_HEAD" "cd $ERNIE55_KIT && ./start.sh" > /tmp/ernie55-start.$$.log 2>&1; then
     note_fail "start" "start.sh failed or timed out: $(grep -E '^\[E_|FAIL|rror' /tmp/ernie55-start.$$.log | tail -2 | tr '\n' ' ' | cut -c1-220) (full log: /tmp/ernie55-start.$$.log)"
@@ -3197,11 +3311,16 @@ ernie55_tf4_up() {
 
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]] && canary_gr8 "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
-    ok "already serving — no change made (and no restart)"
-    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    if [[ -n "$DRY" ]]; then
+      info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+    else
+      ok "already serving — no change made (and no restart)"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    fi
   fi
   ok "not serving yet"
 
+  dry_guard_done "$lane" && return 0
   step "start" "$ERNIE55_TF_ROOT/start_tensorfold.sh on $ERNIE55_HEAD (ranks 3,2,1,0 + FlashIndexer + DSpark, waits for /v1/models)"
   if ! timeout_run "${ERNIE55_START_TIMEOUT:-900}" ssh -n -o ConnectTimeout=10 -o BatchMode=yes -o ServerAliveInterval=30 "$ERNIE55_HEAD" "bash $ERNIE55_TF_ROOT/start_tensorfold.sh" > /tmp/ernie55-tf4-start.$$.log 2>&1; then
     note_fail "start" "start_tensorfold.sh failed or timed out (full log: /tmp/ernie55-tf4-start.$$.log)"
@@ -3422,6 +3541,7 @@ spark-lane — one-shot lane bring-up / teardown / rotation (DGX Spark fleet)
   spark-lane up    <lane>        bring a lane up   (refuses if a required node is taken)
   spark-lane down  <lane>        park a lane       (verifies it really stopped)
   spark-lane verify <lane>       health only, changes nothing
+  spark-lane check <lane>        run every guard <lane> has, start nothing (read-only dry run)
   spark-lane rotate <lane>       park conflicting lanes, then bring this one up
   spark-lane stage dsv41-tp3|dsv41-tp4   clone + fleet profile + weight check (no serve)
 
@@ -3484,6 +3604,17 @@ case "$ACT" in
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
     verify_lane "$LANE" ;;
+  check)
+    # Guard-only run of a lane's up path: occupancy, caches, per-rank files, NFS export, memory floor, kit presence.
+    # Nothing is started, stopped or cleaned, so this is safe on a live fleet. Exit 0 = the lane would pass its guards.
+    [[ -z "$LANE" ]] && { usage; exit 2; }
+    lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
+    DRY=1; export SPARK_LANE_DRY=1
+    echo "${B}── check: guards only for $LANE, nothing will start ──${N}"
+    bn=""; bo=""; busy=""
+    for bn in $(lane_nodes "$LANE"); do bo="$(node_occupants "$bn")"; [[ -n "$bo" ]] && busy="$busy $bn($bo)"; done
+    [[ -n "$busy" ]] && info "busy right now:$busy — 'up' would refuse on those nodes; the guards below still run"
+    case "$LANE" in comfy-engine) comfy_engine_up ;; comfy-studio-4x) comfy_studio_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-gr8) glm53_gr8_up ;; glm53-vllm4) glm53_vllm4_up ;; glm53-tf2) glm53_tf2_up ;; dsv41-tp3|dsv41-tp4) dsv41_up "$LANE" ;; dsv41-tf4) dsv41_tf4_up ;; dsv41-tf4-ablit) dsv41_tf4_ablit_up ;; dsv41-native) dsv41_native_up ;; dsv41-tf2) dsv41_tf2_up ;; dsv41-tf3) dsv41_tf3_up ;; inkling2-tp4) inkling2_tp4_up ;; ernie55-tp4) ernie55_tp4_up ;; ernie55-tf4) ernie55_tf4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   rotate)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
