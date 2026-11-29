@@ -1,0 +1,44 @@
+diff --git a/prepare-weights.sh b/prepare-weights.sh
+index 1507a33..f3067a9 100755
+--- a/prepare-weights.sh
++++ b/prepare-weights.sh
+@@ -34,7 +34,9 @@ test -x "$SRC/engine/build/weights/dsw_convert" || { echo "Run ./build.sh first"
+ test -x "$SRC/engine/build/engram/engram_pack" || { echo "Run ./build.sh first"; exit 1; }
+ 
+ HF_BIN="$(command -v hf || command -v huggingface-cli || true)"
+-if [ -z "$HF_BIN" ]; then
++# LOCAL PATCH (spark fleet): reuse a checkpoint already on disk instead of re-downloading ~475 GB per run.
++# Set OFFICIAL_DIR_PRESET / ABLIT_OVERLAY_PRESET to a dir that holds the files; hf is then not needed.
++if [ -z "$HF_BIN" ] && [ -z "${OFFICIAL_DIR_PRESET:-}" ]; then
+   echo "ERROR: Install huggingface_hub CLI first: pip install -U huggingface_hub"
+   exit 1
+ fi
+@@ -44,7 +46,11 @@ mkdir -p "$DATA_DIR/weights" "$DATA_DIR/engram-src" "$DATA_DIR/engram" \
+          "$DATA_DIR/spill" "$DATA_DIR/logs" "$DATA_DIR/service" "$DATA_DIR/bin"
+ 
+ echo "=== [1/4] Downloading deepseek-ai/DeepSeek-V4.1-Flash-1017 ==="
+-if [ "$(basename "$HF_BIN")" = "hf" ]; then
++if [ -n "${OFFICIAL_DIR_PRESET:-}" ]; then
++  [ -s "$OFFICIAL_DIR_PRESET/config.json" ] || { echo "ERROR: OFFICIAL_DIR_PRESET=$OFFICIAL_DIR_PRESET has no config.json"; exit 1; }
++  echo "Using the checkpoint already on disk: $OFFICIAL_DIR_PRESET (no download)"
++  [ -e "$OFFICIAL_DIR" ] || ln -sfn "$OFFICIAL_DIR_PRESET" "$OFFICIAL_DIR"
++elif [ "$(basename "$HF_BIN")" = "hf" ]; then
+   "$HF_BIN" download deepseek-ai/DeepSeek-V4.1-Flash-1017 --local-dir "$OFFICIAL_DIR"
+ else
+   "$HF_BIN" download deepseek-ai/DeepSeek-V4.1-Flash-1017 --local-dir "$OFFICIAL_DIR"
+@@ -56,10 +62,14 @@ if [ "$VARIANT" = "abliterated" ]; then
+   ABLIT_DL="$DATA_DIR/ckpt-ablit-overlay"
+   VIEW="$DATA_DIR/ckpt-ablit"
+   mkdir -p "$ABLIT_DL" "$VIEW"
++  if [ -n "${ABLIT_OVERLAY_PRESET:-}" ] && [ -s "$ABLIT_OVERLAY_PRESET/wo_b_l10_35_1017.safetensors" ]; then
++    ln -sfn "$ABLIT_OVERLAY_PRESET/wo_b_l10_35_1017.safetensors" "$ABLIT_DL/wo_b_l10_35_1017.safetensors"
++  else
+   "$HF_BIN" download drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated \
+     wo_b_l10_35_1017.safetensors --local-dir "$ABLIT_DL"
++  fi
+ 
+-  find "$OFFICIAL_DIR" -mindepth 1 -maxdepth 1 -printf '%f\n' | while read -r name; do
++  find -L "$OFFICIAL_DIR" -mindepth 1 -maxdepth 1 -printf '%f\n' | while read -r name; do
+     [ "$name" = "model.safetensors.index.json" ] && continue
+     ln -sfn "$OFFICIAL_DIR/$name" "$VIEW/$name"
+   done

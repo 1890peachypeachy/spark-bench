@@ -1,0 +1,24 @@
+# Pico v2 (bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark) on our 4 Sparks, SWITCHED fabric
+
+Source of truth: ~/recipe-db/Pico-4x-DGX-Spark (upstream 79577e6). Our deltas live here.
+- fleet.conf: switched. NEXT_DEV==PREV_DEV (rocep1s0f1 / roceP2p1s0f1; f0 ports are DOWN), NEXT_IP==PREV_IP==own fabric IP
+  (10.73.0.x / 10.74.0.x), GID 3. Rank 0=spark3 (keeps 100.99.120.29:8888), 1=spark4, 2=spark1, 3=spark2.
+  RANKn_HOSTNAME must equal `hostname` (spark-edf8, gx10-395e, spark-40a4, spark-bdce). USE_HAIRPIN=0.
+- env.spark-fleet: abliterated (Keys wo_b L10-35), ctx 262144, served name GLM-5.3-Flash-EXL3, listen loopback + tailnet only.
+- prepare-weights.local.patch: reuse the on-disk HF snapshot (OFFICIAL_DIR_PRESET / ABLIT_OVERLAY_PRESET) instead of a 475 GB
+  download, and `find -L` so a symlinked checkpoint dir is walked.
+- GOTCHA 1: CF_MLP_FILE is passed to every rank as an ABSOLUTE path. Under $HOME it only exists on rank 0, workers read
+  "0 words, not 1384", rank 0 aborts rc 134 "socket read: peer closed". Put the gate files at the same path on all nodes
+  (/var/tmp/dsgb10-cfmlp/).
+- GOTCHA 2: LISTEN_ADDR must be specific addresses ("127.0.0.1 100.99.120.29"), never 0.0.0.0.
+- GOTCHA 3: README says ~110 GiB free on ranks 1-3 (3 GiB Engram). Real Engram is 47 GiB per rank: plan ~120 GiB.
+- GOTCHA 4: dsw_convert uses the GPU; with another lane holding it, rank 1 dies "cudaSetDevice(0): out of memory".
+- Needs an API key (~/api-key on spark3); native has none.
+
+Measured 2026-11-29, same script (bench.py), same abliterated weights, same switch, temp 0, 400 new tokens:
+| streams | Pico tok/s per-stream / aggregate | native tok/s per-stream / aggregate |
+| 1  | 158 / 158 | 61 / 61 |
+| 4  | 52 / 198  | 32 / 122 |
+| 16 | 24 / 368  | 10 / 156 |
+Vendor claim (switchless ring + hairpin): 254 single, ~700 at 32. Not reproduced on a switch. Quality NOT yet checked
+(profile max-speed uses MoE pruning / relaxed acceptance; PROFILE=lossless exists).
