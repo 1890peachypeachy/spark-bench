@@ -1,5 +1,16 @@
 # Pico v2 (bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark) on our 4 Sparks, SWITCHED fabric
 
+## Operating it (the DeepSeek lane since 2026-11-29; replaced dsv41-native)
+- `spark-lane up dsv41-pico`      lossless (default). `spark-lane up dsv41-pico-max` max-speed. Switching restarts in ~2 min.
+- `spark-lane check dsv41-pico` runs the guards (per-rank weights/Engram/gates, key, disk) and starts nothing.
+- Endpoint unchanged: http://100.99.120.29:8888/v1, model GLM-5.3-Flash-EXL3. Auth: key file ~/api-key on spark3 holds the literal
+  `EMPTY` (matches `api_key: EMPTY` in every Hermes profile, so no profile edits). The originally generated key is kept as
+  ~/api-key.generated-20261129. spark-lane sends `Authorization: Bearer EMPTY` on every probe.
+- Thinking is per request and OFF by default: any of `reasoning_effort` (none|minimal|low|medium|high|xhigh|ultra|max|1-100),
+  `reasoning.effort`, `reasoning.enabled`, `chat_template_kwargs.enable_thinking`, `thinking.type=enabled` turns it on;
+  `none`/`thinking.type=disabled`/`enable_thinking=false` wins over everything. Verified live and through `hermes chat --reasoning none|high`.
+  Reasoning comes back in `reasoning_content`.
+
 Source of truth: ~/recipe-db/Pico-4x-DGX-Spark (upstream 79577e6). Our deltas live here.
 - fleet.conf: switched. NEXT_DEV==PREV_DEV (rocep1s0f1 / roceP2p1s0f1; f0 ports are DOWN), NEXT_IP==PREV_IP==own fabric IP
   (10.73.0.x / 10.74.0.x), GID 3. Rank 0=spark3 (keeps 100.99.120.29:8888), 1=spark4, 2=spark1, 3=spark2.
