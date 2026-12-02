@@ -76,4 +76,4 @@ D. Baseline to compare against: our existing lanes `dsv41-pico` / `dsv41-pico-ma
 - Upstream's own scripts download 476 GB and rsync it per node (`snapshot_download`, rsync). I skipped both; do not run upstream run_sparks_vllm_cluster.sh as is.
 
 ## Cleanup / leftovers
-/var/tmp/dsv41-loop on each node: spark1 21G, spark2 11G, spark3 17G, spark4 11G (venvs). Rollback freeze (vllm 0.34.0) at /var/tmp/dsv41-loop/_old/freeze-vllm0.34.0.txt on spark3 and spark1 only. lcb-sandbox container removed. No running processes. Archive before deleting (`mv` to a backups dir).
+/var/tmp/dsv41-loop on each node: spark1 21G, spark2 11G, spark3 17G, spark4 11G (venvs). Rollback freeze (vllm 0.34.0) at /var/tmp/dsv41-loop/_old/freeze-vllm0.34.0.txt (confirmed on spark1 and spark2; not checked on spark3/spark4). lcb-sandbox container removed. No running processes. Archive before deleting (`mv` to a backups dir).
