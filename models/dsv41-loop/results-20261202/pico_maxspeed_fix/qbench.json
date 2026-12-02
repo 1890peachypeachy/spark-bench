@@ -1,0 +1,429 @@
+{
+ "bench": "qbench",
+ "version": 1,
+ "tag": "GLM-5.3-Flash-EXL3-20261202",
+ "base_url": "http://127.0.0.1:8899/v1",
+ "model": "GLM-5.3-Flash-EXL3",
+ "thinking": false,
+ "venice": false,
+ "started": "2026-12-02T13:37:45-0800",
+ "areas": {
+  "math": {
+   "n": 30,
+   "correct": 28,
+   "accuracy": 0.9333,
+   "items": [
+    {
+     "id": "gsm8k-test-0",
+     "ok": false,
+     "got": "14",
+     "want": "18",
+     "finish": "stop",
+     "reasoning_tokens": 110
+    },
+    {
+     "id": "gsm8k-test-1",
+     "ok": true,
+     "got": "3",
+     "want": "3",
+     "finish": "stop",
+     "reasoning_tokens": 40
+    },
+    {
+     "id": "gsm8k-test-2",
+     "ok": true,
+     "got": "70000",
+     "want": "70000",
+     "finish": "stop",
+     "reasoning_tokens": 388
+    },
+    {
+     "id": "gsm8k-test-3",
+     "ok": true,
+     "got": "540",
+     "want": "540",
+     "finish": "stop",
+     "reasoning_tokens": 76
+    },
+    {
+     "id": "gsm8k-test-4",
+     "ok": true,
+     "got": "20",
+     "want": "20",
+     "finish": "stop",
+     "reasoning_tokens": 125
+    },
+    {
+     "id": "gsm8k-test-5",
+     "ok": true,
+     "got": "64",
+     "want": "64",
+     "finish": "stop",
+     "reasoning_tokens": 182
+    },
+    {
+     "id": "gsm8k-test-6",
+     "ok": true,
+     "got": "260",
+     "want": "260",
+     "finish": "stop",
+     "reasoning_tokens": 88
+    },
+    {
+     "id": "gsm8k-test-7",
+     "ok": true,
+     "got": "160",
+     "want": "160",
+     "finish": "stop",
+     "reasoning_tokens": 245
+    },
+    {
+     "id": "gsm8k-test-8",
+     "ok": true,
+     "got": "45",
+     "want": "45",
+     "finish": "stop",
+     "reasoning_tokens": 265
+    },
+    {
+     "id": "gsm8k-test-9",
+     "ok": true,
+     "got": "460",
+     "want": "460",
+     "finish": "stop",
+     "reasoning_tokens": 83
+    },
+    {
+     "id": "gsm8k-test-10",
+     "ok": true,
+     "got": "366",
+     "want": "366",
+     "finish": "stop",
+     "reasoning_tokens": 113
+    },
+    {
+     "id": "gsm8k-test-11",
+     "ok": true,
+     "got": "694",
+     "want": "694",
+     "finish": "stop",
+     "reasoning_tokens": 72
+    },
+    {
+     "id": "gsm8k-test-12",
+     "ok": false,
+     "got": "12",
+     "want": "13",
+     "finish": "stop",
+     "reasoning_tokens": 353
+    },
+    {
+     "id": "gsm8k-test-13",
+     "ok": true,
+     "got": "18",
+     "want": "18",
+     "finish": "stop",
+     "reasoning_tokens": 418
+    },
+    {
+     "id": "gsm8k-test-14",
+     "ok": true,
+     "got": "60",
+     "want": "60",
+     "finish": "stop",
+     "reasoning_tokens": 146
+    },
+    {
+     "id": "gsm8k-test-15",
+     "ok": true,
+     "got": "125",
+     "want": "125",
+     "finish": "stop",
+     "reasoning_tokens": 141
+    },
+    {
+     "id": "gsm8k-test-16",
+     "ok": true,
+     "got": "230",
+     "want": "230",
+     "finish": "stop",
+     "reasoning_tokens": 41
+    },
+    {
+     "id": "gsm8k-test-17",
+     "ok": true,
+     "got": "57500",
+     "want": "57500",
+     "finish": "stop",
+     "reasoning_tokens": 82
+    },
+    {
+     "id": "gsm8k-test-18",
+     "ok": true,
+     "got": "7",
+     "want": "7",
+     "finish": "stop",
+     "reasoning_tokens": 76
+    },
+    {
+     "id": "gsm8k-test-19",
+     "ok": true,
+     "got": "6",
+     "want": "6",
+     "finish": "stop",
+     "reasoning_tokens": 291
+    },
+    {
+     "id": "gsm8k-test-20",
+     "ok": true,
+     "got": "15",
+     "want": "15",
+     "finish": "stop",
+     "reasoning_tokens": 382
+    },
+    {
+     "id": "gsm8k-test-21",
+     "ok": true,
+     "got": "14",
+     "want": "14",
+     "finish": "stop",
+     "reasoning_tokens": 72
+    },
+    {
+     "id": "gsm8k-test-22",
+     "ok": true,
+     "got": "7",
+     "want": "7",
+     "finish": "stop",
+     "reasoning_tokens": 74
+    },
+    {
+     "id": "gsm8k-test-23",
+     "ok": true,
+     "got": "8",
+     "want": "8",
+     "finish": "stop",
+     "reasoning_tokens": 47
+    },
+    {
+     "id": "gsm8k-test-24",
+     "ok": true,
+     "got": "26",
+     "want": "26",
+     "finish": "stop",
+     "reasoning_tokens": 136
+    },
+    {
+     "id": "gsm8k-test-25",
+     "ok": true,
+     "got": "2",
+     "want": "2",
+     "finish": "stop",
+     "reasoning_tokens": 148
+    },
+    {
+     "id": "gsm8k-test-26",
+     "ok": true,
+     "got": "243",
+     "want": "243",
+     "finish": "stop",
+     "reasoning_tokens": 153
+    },
+    {
+     "id": "gsm8k-test-27",
+     "ok": true,
+     "got": "16",
+     "want": "16",
+     "finish": "stop",
+     "reasoning_tokens": 84
+    },
+    {
+     "id": "gsm8k-test-28",
+     "ok": true,
+     "got": "25",
+     "want": "25",
+     "finish": "stop",
+     "reasoning_tokens": 111
+    },
+    {
+     "id": "gsm8k-test-29",
+     "ok": true,
+     "got": "104",
+     "want": "104",
+     "finish": "stop",
+     "reasoning_tokens": 98
+    }
+   ],
+   "error": null,
+   "seconds": 21.3
+  },
+  "summary": {
+   "facts_total": 20,
+   "facts_kept": 20,
+   "facts_kept_rate": 1.0,
+   "missing": [],
+   "stale_returned": [],
+   "stale_rate": 0.0,
+   "extra_fact_kept": true,
+   "invented_numbers": [],
+   "invented_rate": 0.0,
+   "transcript_tokens": 7438,
+   "finish": "stop",
+   "summary_words": 196,
+   "error": null,
+   "seconds": 3.0
+  },
+  "if": {
+   "n": 20,
+   "correct": 18,
+   "accuracy": 0.9,
+   "items": [
+    {
+     "id": "if-01",
+     "kind": "lines",
+     "ok": true,
+     "finish": "stop",
+     "reply": "- Red\n- Green\n- Blue"
+    },
+    {
+     "id": "if-02",
+     "kind": "exact_ci",
+     "ok": true,
+     "finish": "stop",
+     "reply": "pinecone"
+    },
+    {
+     "id": "if-03",
+     "kind": "max_words",
+     "ok": true,
+     "finish": "stop",
+     "reply": "The old kettle let out a shrill whistle."
+    },
+    {
+     "id": "if-04",
+     "kind": "json_keys",
+     "ok": true,
+     "finish": "stop",
+     "reply": "{\"a\":\"x\",\"b\":2}"
+    },
+    {
+     "id": "if-05",
+     "kind": "int_only",
+     "ok": true,
+     "finish": "stop",
+     "reply": "6"
+    },
+    {
+     "id": "if-06",
+     "kind": "lines",
+     "ok": true,
+     "finish": "stop",
+     "reply": "Silver silence falls\u2014\neach drop on the windowpane\na world washed new, hush."
+    },
+    {
+     "id": "if-07",
+     "kind": "sentences",
+     "ok": true,
+     "finish": "stop",
+     "reply": "Gravity is the fundamental force by which objects with mass or energy attract one another, with its strength decreasing "
+    },
+    {
+     "id": "if-08",
+     "kind": "absent_char",
+     "ok": false,
+     "finish": "stop",
+     "reply": "A boat floats on still glass. A hull of wood or steel, a long thin form. A sail of cloth, a mast, a tiller for a steer. "
+    },
+    {
+     "id": "if-09",
+     "kind": "exact",
+     "ok": true,
+     "finish": "stop",
+     "reply": "THE QUICK BROWN FOX"
+    },
+    {
+     "id": "if-10",
+     "kind": "lines_prefix_end",
+     "ok": true,
+     "finish": "stop",
+     "reply": "* Tea is one of the most widely consumed beverages in the world, made by steeping the leaves of the Camellia sinensis pl"
+    },
+    {
+     "id": "if-11",
+     "kind": "exact",
+     "ok": true,
+     "finish": "stop",
+     "reply": "1,2,3,4,5"
+    },
+    {
+     "id": "if-12",
+     "kind": "one_of",
+     "ok": true,
+     "finish": "stop",
+     "reply": "No"
+    },
+    {
+     "id": "if-13",
+     "kind": "comma_n",
+     "ok": true,
+     "finish": "stop",
+     "reply": "earth, mars"
+    },
+    {
+     "id": "if-14",
+     "kind": "exact_ci",
+     "ok": true,
+     "finish": "stop",
+     "reply": "echo echo echo echo"
+    },
+    {
+     "id": "if-15",
+     "kind": "max_words",
+     "ok": true,
+     "finish": "stop",
+     "reply": "Water evaporates, forms clouds, falls as rain or snow, and collects in bodies of water\u2014then repeats."
+    },
+    {
+     "id": "if-16",
+     "kind": "lines_matching",
+     "ok": true,
+     "finish": "stop",
+     "reply": "| Name | Value |\n|------|-------|\n| Example | 42 |"
+    },
+    {
+     "id": "if-17",
+     "kind": "exact",
+     "ok": true,
+     "finish": "stop",
+     "reply": "name,age,city"
+    },
+    {
+     "id": "if-18",
+     "kind": "substring",
+     "ok": true,
+     "finish": "stop",
+     "reply": "The artist mixed cobalt into the paint to create a striking, vibrant hue for the evening sky."
+    },
+    {
+     "id": "if-19",
+     "kind": "words_n_lower",
+     "ok": false,
+     "finish": "stop",
+     "reply": "soft white winter falls"
+    },
+    {
+     "id": "if-20",
+     "kind": "startswith",
+     "ok": true,
+     "finish": "stop",
+     "reply": "A: Lima"
+    }
+   ],
+   "error": null,
+   "seconds": 4.4
+  }
+ },
+ "finished": "2026-12-02T13:38:14-0800",
+ "requests": 51,
+ "transport_errors": 0
+}
