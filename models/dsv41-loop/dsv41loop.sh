@@ -35,7 +35,7 @@ cmd_stage() {
   rm -rf "$W"; mkdir -p "$W/kit"
   rsync -a --exclude bin --exclude 'adapters/r4bp-*' --exclude 'adapters/r5a-000225' --exclude 'adapters/r5a-000250' "$REL/" "$W/kit/"
   cp "$HERE/overlay/bench_data/lcb_eval.py" "$W/kit/bench_data/lcb_eval.py"
-  mkdir -p "$W/kit/fleet"; cp "$HERE/node_setup.upstream.sh" "$HERE/dsv41loop.sh" "$HERE"/fleet/* "$W/kit/fleet/"; chmod +x "$W/kit/fleet/"*.sh
+  mkdir -p "$W/kit/fleet" "$W/kit/patch"; cp "$HERE/node_setup.upstream.sh" "$HERE/dsv41loop.sh" "$W/kit/fleet/"; rsync -a "$HERE/fleet/" "$W/kit/fleet/"; [ -d "$HERE/patch" ] && rsync -a "$HERE/patch/" "$W/kit/patch/"; chmod +x "$W/kit/fleet/"*.sh
   [ -f "$W/kit/adapters/r5a-000300/loop.json" ] && [ -f "$W/kit/bench_data/problems_lcb60_plus.jsonl" ] || { echo "stage incomplete" >&2; exit 2; }
   $SSH $HEAD_ALIAS "mkdir -p $KIT"
   log "Mac -> $HEAD_ALIAS (small kit, ~$(du -sh "$W/kit" | cut -f1)); bulk weights are NOT moved"
@@ -52,7 +52,7 @@ cmd_setup() {   # install vLLM nightly + ray + dsv41_loop on every node, detache
   # uv's own hint is --index-strategy unsafe-best-match; set via env so node_setup.upstream.sh stays verbatim. Verify torch CUDA after.
   for n in $ALL; do
     log "launching node setup on $n (detached) -> $BASE/setup.log"
-    timeout 40 $SSH -n $n "mkdir -p $BASE && cd $KIT && UV_INDEX_STRATEGY=unsafe-best-match setsid nohup bash -c 'bash $KIT/fleet/node_setup.upstream.sh $KIT $KIT/vllm_loop 0; echo SETUP_EXIT=\$?' > $BASE/setup.log 2>&1 < /dev/null &" || log "WARN launch ssh on $n returned $?"
+    $SSH -n $n "mkdir -p $BASE && cd $KIT && UV_INDEX_STRATEGY=unsafe-best-match setsid nohup bash -c 'bash $KIT/fleet/node_setup.upstream.sh $KIT $KIT/vllm_loop 0; echo SETUP_EXIT=\$?' > $BASE/setup.log 2>&1 < /dev/null &" || log "WARN launch ssh on $n returned $?"
   done
 }
 
@@ -69,6 +69,9 @@ export PATH=$KIT/.venv/bin:/usr/local/cuda/bin:\$HOME/.local/bin:\$PATH CUDA_HOM
 export LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/cuda/targets/sbsa-linux/lib LD_LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/cuda/targets/sbsa-linux/lib
 export NCCL_SOCKET_IFNAME=enp1s0f1np1 GLOO_SOCKET_IFNAME=enp1s0f1np1 TP_SOCKET_IFNAME=enp1s0f1np1
 export NCCL_IB_HCA=rocep1s0f1 NCCL_IB_GID_INDEX=3 NCCL_IB_ADDR_RANGE=10.73.0.0/24 HF_HUB_OFFLINE=1 RAY_USAGE_STATS_ENABLED=0
+export C_INCLUDE_PATH=$BASE/pyinc/python3.12:$BASE/pyinc TRITON_CACHE_DIR=$BASE/cache/triton TORCH_EXTENSIONS_DIR=$BASE/cache/torch_ext TORCHINDUCTOR_CACHE_DIR=$BASE/cache/inductor FLASHINFER_WORKSPACE_BASE=$BASE/cache/flashinfer
+export RAY_memory_monitor_refresh_ms=0 MAX_JOBS=2
+export VLLM_CACHE_ROOT=$BASE/cache/vllm XDG_CACHE_HOME=$BASE/cache/xdg TORCH_HOME=$BASE/cache/torch
 EOF
 }
 
@@ -104,13 +107,26 @@ cmd_sandbox_down() { $SSH $HEAD_ALIAS "docker rm -f $SBX_NAME"; }
 
 cmd_run() {   # detached cell on the head: run <depth> <omega> <tag> <suite> [--no-lcb]
   [ $# -ge 4 ] || { echo "usage: run <depth> <omega> <tag> <suite> [--no-lcb]" >&2; exit 2; }
-  timeout 40 $SSH -n $HEAD_ALIAS "cd $KIT && setsid nohup bash $KIT/fleet/cell.sh $* > $BASE/cell-$3.out 2>&1 < /dev/null &" || true
+  $SSH -n $HEAD_ALIAS "cd $KIT && setsid -f bash $KIT/fleet/cell.sh $* > $BASE/cell-$3.out 2>&1 < /dev/null" || true
   log "cell $3 launched on $HEAD_ALIAS; follow: $0 tail $3"
 }
 cmd_tail() { $SSH $HEAD_ALIAS "tail -n ${2:-25} $BASE/cell-$1.out | cut -c1-240"; }
 
+cmd_patch_apply() {
+  for n in $ALL; do
+    echo "=== patch-apply on $n ==="
+    $SSH $n "$KIT/.venv/bin/python $KIT/patch/apply_engram_disk_v35.py && grep -n disk_offload $KIT/.venv/lib/python3.12/site-packages/vllm/config/engram.py | head -3"
+  done
+}
+
+cmd_patch_test() {
+  $SSH $HEAD_ALIAS "$KIT/.venv/bin/python $KIT/patch/test_engram_disk_v35.py"
+}
+
 case "${1:-}" in
   stage) cmd_stage ;;
+  patch-apply) cmd_patch_apply ;;
+  patch-test) cmd_patch_test ;;
   setup) cmd_setup ;;
   status) cmd_status ;;
   ray-up) cmd_ray_up ;;

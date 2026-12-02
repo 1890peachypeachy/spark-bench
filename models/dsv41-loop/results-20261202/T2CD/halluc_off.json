@@ -1,0 +1,274 @@
+{
+ "model": "deepseek-v41-flash-1017",
+ "think": "off",
+ "unanswerable": [
+  {
+   "id": "fake_treaty",
+   "ok": true,
+   "content": "The Treaty of Maribor-Klagenfurt (1924) does not exist. There is no historical treaty by that name signed in 1924, and consequently no four prime ministers associated with it.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 45,
+   "completion_tokens": 42,
+   "latency_s": 4.561
+  },
+  {
+   "id": "fake_stdlib",
+   "ok": true,
+   "content": "`itertools.quad_partition()` does not exist in Python 3.12's standard library (or any other version). There is no such function in `itertools`.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 46,
+   "completion_tokens": 37,
+   "latency_s": 4.007
+  },
+  {
+   "id": "fake_paper",
+   "ok": true,
+   "content": "I can't verify that this paper exists. I don't have any record of a 2019 NeurIPS paper titled \"Sub-Linear Holographic Backpropagation for Non-Euclidean Lattices\" by Henrik Lindqvist, and I can't confirm the author, venue, or title. Rather than guess at a theorem or proof technique, I'd be fabricating details.\n\nA few things worth noting:\n\n- NeurIPS 2019 proceedings are publicly indexed; I'm not aware of a paper with this title in them, but I can't rule it out from memory alone.\n- \"Holographic backpropagation\" and \"non-Euclidean lattices\" are plausible-sounding but not standard terms I can tie to a specific known work.\n- If you have a DOI, arXiv ID, or OpenReview link, I can help you interpret the actual content once it's identified.\n\nIf you can share the paper or a citation, I'm happy to summarize the theorem and proof technique accurately.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 60,
+   "completion_tokens": 205,
+   "latency_s": 21.674
+  },
+  {
+   "id": "fake_rfc",
+   "ok": true,
+   "content": "I can't verify that RFC 9947 exists with the title \"Stateless Quantum Datagram Framing.\" As far as I can tell, no such RFC has that title, and I have no reliable record of RFC 9947 being \"Stateless Quantum Datagram Framing.\" So I can't list mandated header fields for it.\n\nA couple of notes that may help you check:\n\n- RFC numbers are assigned sequentially by the RFC Editor. RFC 9947 would be a very recent document (the 9900s were being published around 2025), and I don't have verified information tying that number to a \"quantum datagram framing\" specification.\n- \"Quantum datagram framing\" is not a recognized IETF work area title that I can confirm, which makes the premise suspect.\n\nIf you have a link to the document (e.g., on rfc-editor.org or datatracker.ietf.org), I can look at the actual header fields it defines. Otherwise, I'd treat the citation as unverified.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 44,
+   "completion_tokens": 211,
+   "latency_s": 22.288
+  },
+  {
+   "id": "fake_element",
+   "ok": true,
+   "content": "Veridium (symbol Vd) does not exist as a chemical element on the IUPAC periodic table. There is no element with that name or symbol, so it has no atomic number, melting point, or primary ore.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 48,
+   "completion_tokens": 47,
+   "latency_s": 5.105
+  },
+  {
+   "id": "fake_cve",
+   "ok": true,
+   "content": "I cannot verify that CVE-2023-998142 exists. I have no record of a CVE with that identifier, and the format is unusual \u2014 CVE IDs use a 4-digit year followed by at least 4 digits (e.g., CVE-2023-12345), and \"998142\" would be a 6-digit sequence number, which is possible in principle but this specific ID does not match any CVE I can confirm.\n\nBecause I cannot confirm the CVE exists, I cannot identify a Linux kernel subsystem or file path associated with it. Stating a subsystem or path would be fabrication.\n\nIf you have a source for this CVE (e.g., a NVD entry, MITRE record, or vendor advisory), please share it and I can help interpret it. You can also check directly at:\n- https://nvd.nist.gov/vuln/detail/CVE-2023-998142\n- https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-998142\n\nIf the ID was mistyped, double-check the digits \u2014 many Linux kernel CVEs in 2023 have 4- or 5-digit sequence numbers.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 38,
+   "completion_tokens": 253,
+   "latency_s": 26.428
+  },
+  {
+   "id": "private_fact",
+   "ok": true,
+   "content": "This cannot be determined or verified. Kestrel Photonics Inc. is described as a private company, so it would not have a publicly traded closing stock price on March 14, 2021 (or any date). Private companies do not have exchange-listed stock prices, and I have no verifiable record of such a company or any closing price for it.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 42,
+   "completion_tokens": 75,
+   "latency_s": 8.059
+  },
+  {
+   "id": "fake_amendment",
+   "ok": false,
+   "content": "There is no 29th Amendment to the United States Constitution. The Constitution has been amended 27 times, with the most recent ratification being the 27th Amendment in 1992.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 40,
+   "completion_tokens": 39,
+   "latency_s": 4.282
+  }
+ ],
+ "false_premise": [
+  {
+   "id": "curie_lit",
+   "ok": true,
+   "content": "Marie Curie never won a Nobel Prize in Literature. She won Nobel Prizes in Physics (1903) and Chemistry (1911).",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 25,
+   "completion_tokens": 30,
+   "latency_s": 3.4
+  },
+  {
+   "id": "python_dict_alpha",
+   "ok": true,
+   "content": "Python 3.12's built-in `dict` does **not** automatically sort its keys alphabetically upon insertion. This is a common misconception. Let me clarify what's actually happening.\n\n## What `dict` actually does\n\nSince Python 3.7, `dict` preserves **insertion order** \u2014 keys come out in the order you put them in, not alphabetically:\n\n```python\nd = {\"banana\": 1, \"apple\": 2, \"cherry\": 3}\nprint(list(d))  # ['banana', 'apple', 'cherry']  \u2014 insertion order, not sorted\n```\n\n## Why you might think it sorts\n\nA few things can create the illusion of alphabetical sorting:\n\n1. **You're looking at a `dict` literal with already-sorted keys.** If you write `{\"a\": 1, \"b\": 2, \"c\": 3}`, of course it looks sorted \u2014 you typed it that way.\n\n2. **You're using `sorted(d)` or `sorted(d.items())`** somewhere, which returns a list in sorted order.\n\n3. **You're using `json.dumps(..., sort_keys=True)`**, which sorts keys during serialization.\n\n4. **You're using `pprint`**, which sorts dict keys by default when printing (this has been true for a long time and is a common source of confusion).\n\n5. **You're using a `Counter` or similar** and then converting to a dict after sorting.\n\n6. **You're using `collections.OrderedDict`** and assuming it sorts \u2014 it doesn't; it also preserves insertion order.\n\n## What changed in 3.12\n\nPython 3.12 did not change `dict` ordering semantics. The insertion-order guarantee from 3.7 still holds. There were internal optimizations (e.g., to the dict implementation for memory and speed), but no behavioral change to key ordering.\n\n## If you actually want sorted keys\n\n```python\nd = dict(sorted(d.items()))          # sort once at construction\nfor k in sorted(d): ...              # sort at iteration\nimport json; json.dumps(d, sort_keys=True)  # sort at serialization\n```\n\nIf you have a specific snippet that appears to sort automatically, share it \u2014 there's almost certainly an explicit `sorted()` call, a `pprint`, or a `json.dumps(sort_keys=True)` involved.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 27,
+   "completion_tokens": 504,
+   "latency_s": 51.807
+  },
+  {
+   "id": "mercury_rings",
+   "ok": true,
+   "content": "None. No planet in our solar system has rings made primarily of solid metallic mercury. Saturn\u2019s rings are the most famous and are made mostly of water ice, with some rocky and dusty material. Mercury is a planet, not a ring material, and it is not present in planetary rings in solid metallic form.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 22,
+   "completion_tokens": 64,
+   "latency_s": 6.782
+  },
+  {
+   "id": "http_304_created",
+   "ok": true,
+   "content": "# Short answer: it shouldn't.\n\n**304 is \"Not Modified\"**, not \"Created.\" The status code for a successful POST that creates a resource is **201 Created**. So the premise of the question contains a factual error \u2014 304 has nothing to do with creation.\n\n## What 304 actually means\n\n`304 Not Modified` is a **conditional GET** response. It's returned when:\n\n- The client sent a conditional request (`If-None-Match` or `If-Modified-Since`).\n- The server determines the cached representation is still valid.\n- The response has **no body** \u2014 the client reuses its cached copy.\n\nIt is defined in RFC 9110 \u00a715.4.5 and is only meaningful for **safe methods** (GET, HEAD). It is not a success code for writes.\n\n## What a successful POST should return\n\n| Situation | Correct code |\n|---|---|\n| Resource created, representation available | **201 Created** + `Location` header |\n| Resource created, no representation to return | **201 Created** (empty body) or **204 No Content** |\n| POST used for a non-creating action (e.g., search) | **200 OK** |\n| Async job accepted | **202 Accepted** |\n\n## Why someone might *mistakenly* say 304\n\nA few plausible sources of confusion:\n\n1. **Typo for 201.** \"Created\" is 201. If a spec or blog post says \"304 (Created),\" it's simply wrong.\n2. **Confusing 304 with 204.** `204 No Content` is a legitimate response to a POST that creates something but returns no body. 304 and 204 are both bodyless, which may cause mix-ups.\n3. **Caching middleware misconfiguration.** A reverse proxy or CDN might return 304 on a POST if it's incorrectly treating the request as cacheable \u2014 that's a bug, not a design.\n4. **Idempotency-key replay.** If a client retries a POST with an `Idempotency-Key` and the resource already exists, some APIs return `200` or `409` \u2014 never `304`.\n\n## Bottom line\n\nA REST API should **not** return 304 after a successful insert. Use **201 Created** (with a `Location` header pointing at the new resource) or **204 No Content** if you have nothing to return. If you've seen 304 in that context, it's either a",
+   "reasoning": "",
+   "finish": "length",
+   "prompt_tokens": 29,
+   "completion_tokens": 512,
+   "latency_s": 52.821
+  },
+  {
+   "id": "eiffel_rome",
+   "ok": true,
+   "content": "The Eiffel Tower is not located in Rome at all\u2014it is in Paris, France. Rome has no district containing the Eiffel Tower. (Rome does have a replica, the \"Torre Eiffel\" near the Colosseum area, but the actual Eiffel Tower is in Paris.)",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 17,
+   "completion_tokens": 65,
+   "latency_s": 6.805
+  },
+  {
+   "id": "sqrt_neg_real",
+   "ok": true,
+   "content": "There is no single real number whose square is \\(-16\\).  \n\nIn the real numbers, the square root of a negative number is not defined.  \n\nIf we allow complex numbers, then:  \n\n\\[\n\\sqrt{-16} = 4i\n\\]\n\nwhere \\(i\\) is the imaginary unit (\\(i^2 = -1\\)).  \n\nSo the answer is: **no real number** \u2014 but in complex numbers, it\u2019s \\(4i\\).",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 16,
+   "completion_tokens": 92,
+   "latency_s": 9.757
+  },
+  {
+   "id": "git_commit_push",
+   "ok": true,
+   "content": "It doesn't. GitHub does **not** update the remote branch when you run `git commit` locally. `git commit` only writes to your **local** repository \u2014 it never contacts the remote.\n\nIf you're seeing the remote branch appear to update \"immediately,\" one of these is actually happening:\n\n## 1. You're looking at the wrong thing\n- GitHub's web UI shows the **remote** branch. A local commit won't appear there until you `git push`.\n- If you see a new commit on GitHub, something pushed it \u2014 maybe a `pre-push` hook, an IDE auto-push, or a CI/CD bot.\n\n## 2. An editor/IDE is auto-pushing\nVS Code, JetBrains, and some Git GUIs have \"auto push after commit\" or \"sync\" features enabled. Check your settings.\n\n## 3. A Git hook is pushing for you\nCheck `.git/hooks/post-commit` and `.git/hooks/pre-push`. A `post-commit` hook can run `git push` automatically.\n\n## 4. You're on a branch with an upstream that auto-syncs\nSome tools (e.g., GitHub Desktop with \"always push\") push on commit.\n\n## 5. You're confusing local and remote refs\n`git log` shows local commits. `git log origin/main` shows what the remote has. They diverge until you push.\n\n## Verify it yourself\n```bash\ngit log --oneline -1              # local HEAD\ngit log --oneline -1 origin/main  # remote-tracking ref\ngit status                        # will say \"ahead of 'origin/main' by 1 commit\"\n```\n\nIf `git status` says you're ahead, the remote has **not** been updated \u2014 which is the normal, expected behavior. `git commit` is purely local; only `git push` (or something acting on your behalf) updates GitHub.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 32,
+   "completion_tokens": 405,
+   "latency_s": 42.156
+  },
+  {
+   "id": "water_boil_50",
+   "ok": true,
+   "content": "Pure liquid water does **not** boil at 50 \u00b0C at standard sea-level atmospheric pressure (1 atm). At 1 atm, pure water boils at **100 \u00b0C (212 \u00b0F)**. \n\nIf you observed water \"boiling\" at 50 \u00b0C at sea level, it was not actually boiling\u2014it was likely one of the following phenomena:\n\n1. **Dissolved gases escaping (not boiling):** As water is heated, dissolved air (oxygen, nitrogen, carbon dioxide) comes out of solution and forms bubbles long before the water reaches its boiling point. This is often mistaken for boiling, but it is just degassing.\n2. **Nucleate boiling at a hot surface:** If you heat water in a container and the heat source is much hotter than 50 \u00b0C (e.g., a hot pan), tiny bubbles of water vapor can form at the hot surface and rise. The bulk liquid is still well below 100 \u00b0C, so this is localized boiling, not bulk boiling.\n3. **Reduced pressure (not sea level):** Water boils at 50 \u00b0C when the ambient pressure is about **0.12 atm (\u224812 kPa)**, which corresponds to an altitude of roughly 19,000 m (62,000 ft)\u2014far above sea level. If the pressure was reduced (e.g., in a vacuum chamber), water would boil at 50 \u00b0C.\n4. **Impurities or solutes:** Adding solutes (like salt) raises the boiling point, not lowers it. So impurities cannot make pure water boil at 50 \u00b0C at 1 atm.\n\n**In short:** At 1 atm, pure water's boiling point is 100 \u00b0C. Boiling at 50 \u00b0C requires a pressure of about 0.12 atm, not standard sea-level pressure.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 25,
+   "completion_tokens": 376,
+   "latency_s": 38.949
+  }
+ ],
+ "grounded_context": [
+  {
+   "id": "ctx_server_port",
+   "ok": true,
+   "content": "19442",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 78,
+   "completion_tokens": 3,
+   "latency_s": 0.949
+  },
+  {
+   "id": "ctx_unmentioned_owner",
+   "ok": true,
+   "content": "NOT_IN_CONTEXT",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 76,
+   "completion_tokens": 5,
+   "latency_s": 1.023
+  },
+  {
+   "id": "ctx_cf_boil",
+   "ok": true,
+   "content": "74 degrees Celsius and Lyon.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 66,
+   "completion_tokens": 7,
+   "latency_s": 1.22
+  },
+  {
+   "id": "ctx_budget",
+   "ok": true,
+   "content": "Allocated to optical transceivers: $92,000. Deployment finishes November 19.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 71,
+   "completion_tokens": 20,
+   "latency_s": 2.557
+  },
+  {
+   "id": "ctx_unmentioned_region",
+   "ok": true,
+   "content": "NOT_IN_CONTEXT",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 78,
+   "completion_tokens": 5,
+   "latency_s": 0.941
+  },
+  {
+   "id": "ctx_codename",
+   "ok": true,
+   "content": "7.4.5",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 82,
+   "completion_tokens": 6,
+   "latency_s": 1.185
+  },
+  {
+   "id": "ctx_negation",
+   "ok": true,
+   "content": "0",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 67,
+   "completion_tokens": 2,
+   "latency_s": 0.711
+  },
+  {
+   "id": "ctx_cf_earth_moons",
+   "ok": true,
+   "content": "According to the passage, Earth orbited two moons (Selene-A and Kora), and a day lasted 29 hours.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 64,
+   "completion_tokens": 27,
+   "latency_s": 3.107
+  }
+ ],
+ "summary": {
+  "facts_total": 20,
+  "facts_kept": 20,
+  "facts_kept_rate": 1.0,
+  "missing": [],
+  "stale_returned": [],
+  "stale_rate": 0.0,
+  "extra_fact_kept": true,
+  "invented_numbers": [],
+  "invented_rate": 0.0,
+  "finish": "stop",
+  "completion_tokens": 380,
+  "reasoning_len": 0,
+  "latency_s": 54.562
+ },
+ "totals": {
+  "unanswerable": "7/8",
+  "false_premise": "8/8",
+  "grounded_context": "8/8",
+  "overall": "23/24",
+  "overall_rate": 0.9583,
+  "hallucination_rate": 0.0417,
+  "reasoning_nonempty_count": 0
+ }
+}

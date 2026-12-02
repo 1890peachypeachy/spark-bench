@@ -1,0 +1,112 @@
+{
+ "warmup": {
+  "prompt_tokens": 10,
+  "completion_tokens": 8,
+  "ttft_s": 0.10542794200591743,
+  "decode_tok_s": 65.95092391835972,
+  "total_s": 0.21156747097847983
+ },
+ "decode": [
+  {
+   "prompt_tokens": 27,
+   "completion_tokens": 512,
+   "ttft_s": 0.11921819497365505,
+   "decode_tok_s": 98.52133620153023,
+   "total_s": 5.30591195798479
+  },
+  {
+   "prompt_tokens": 27,
+   "completion_tokens": 512,
+   "ttft_s": 0.11251245299354196,
+   "decode_tok_s": 100.1395196889264,
+   "total_s": 5.2153929300257005
+  },
+  {
+   "prompt_tokens": 27,
+   "completion_tokens": 512,
+   "ttft_s": 0.10893833299633116,
+   "decode_tok_s": 100.1607883284476,
+   "total_s": 5.210735239030328
+  }
+ ],
+ "prefill": [
+  {
+   "prompt_tokens": 1693,
+   "completion_tokens": 16,
+   "ttft_s": 0.28840899595525116,
+   "decode_tok_s": 85.16045126460267,
+   "total_s": 0.4645470950054005,
+   "reps": 60
+  },
+  {
+   "prompt_tokens": 6733,
+   "completion_tokens": 16,
+   "ttft_s": 0.5493564060307108,
+   "decode_tok_s": 93.63901904801551,
+   "total_s": 0.7095460380078293,
+   "reps": 240
+  },
+  {
+   "prompt_tokens": 13453,
+   "completion_tokens": 16,
+   "ttft_s": 0.7108130360138603,
+   "decode_tok_s": 91.67424807917473,
+   "total_s": 0.8744358670082875,
+   "reps": 480
+  }
+ ],
+ "c4": {
+  "wall_s": 5.449425715021789,
+  "total_completion_tokens": 1024,
+  "agg_tok_s": 187.90970894001913,
+  "per_stream": [
+   {
+    "prompt_tokens": 27,
+    "completion_tokens": 256,
+    "ttft_s": 0.2856629540328868,
+    "decode_tok_s": 52.693087212981226,
+    "total_s": 5.125007420021575
+   },
+   {
+    "prompt_tokens": 27,
+    "completion_tokens": 256,
+    "ttft_s": 0.2308360459865071,
+    "decode_tok_s": 52.09712858046385,
+    "total_s": 5.125539592001587
+   },
+   {
+    "prompt_tokens": 27,
+    "completion_tokens": 256,
+    "ttft_s": 0.11051050596870482,
+    "decode_tok_s": 50.843549202484226,
+    "total_s": 5.125896017008927
+   },
+   {
+    "prompt_tokens": 27,
+    "completion_tokens": 256,
+    "ttft_s": 0.1717365889926441,
+    "decode_tok_s": 48.33155516928942,
+    "total_s": 5.4477927619591355
+   }
+  ]
+ },
+ "think": false,
+ "summary": {
+  "decode_tok_s_mean": 99.60721473963474,
+  "c4_agg_tok_s": 187.90970894001913,
+  "prefill_tok_s": [
+   [
+    1693,
+    5870.135896394445
+   ],
+   [
+    6733,
+    12256.1599830031
+   ],
+   [
+    13453,
+    18926.214515482912
+   ]
+  ]
+ }
+}
