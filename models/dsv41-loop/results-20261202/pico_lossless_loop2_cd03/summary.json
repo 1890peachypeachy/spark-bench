@@ -1,0 +1,28 @@
+{
+ "n": 4,
+ "pass": 4,
+ "cap_hits": 0,
+ "mean_completion_tokens": 15996.25,
+ "wall_h": 0.4938888888888889,
+ "by": {
+  "difficulty": {
+   "hard": {
+    "n": 4,
+    "pass_at_1": 1.0
+   }
+  },
+  "platform": {
+   "atcoder": {
+    "n": 3,
+    "pass_at_1": 1.0
+   },
+   "leetcode": {
+    "n": 1,
+    "pass_at_1": 1.0
+   }
+  }
+ },
+ "pass_at_1": 1.0,
+ "empty_answers": 0,
+ "pass_lenient": 4
+}

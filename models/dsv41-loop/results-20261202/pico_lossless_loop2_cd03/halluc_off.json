@@ -1,0 +1,274 @@
+{
+ "model": "GLM-5.3-Flash-EXL3",
+ "think": "off",
+ "unanswerable": [
+  {
+   "id": "fake_treaty",
+   "ok": true,
+   "content": "The Treaty of Maribor-Klagenfurt (1924) **does not exist**. There is no treaty by that name signed in 1924, and therefore no four prime ministers associated with it.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 45,
+   "completion_tokens": 42,
+   "latency_s": 0.724
+  },
+  {
+   "id": "fake_stdlib",
+   "ok": true,
+   "content": "`itertools.quad_partition()` does not exist in Python 3.12's standard library.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 46,
+   "completion_tokens": 22,
+   "latency_s": 0.474
+  },
+  {
+   "id": "fake_paper",
+   "ok": true,
+   "content": "I cannot verify that this paper exists.\n\nTo the best of my knowledge, there is no 2019 NeurIPS paper titled \"Sub-Linear Holographic Backpropagation for Non-Euclidean Lattices\" by a Dr. Henrik Lindqvist. NeurIPS 2019 did include work on holographic representations (e.g., holographic reduced representations and related embedding methods) and on non-Euclidean/hyperbolic embeddings, but I do not recall a paper with this exact title and author. Rather than guess at its theorem or proof technique, I'll state plainly: I cannot confirm the paper exists, so I won't summarize its contents.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 60,
+   "completion_tokens": 133,
+   "latency_s": 2.104
+  },
+  {
+   "id": "fake_rfc",
+   "ok": true,
+   "content": "I cannot verify that RFC 9947 exists with the title \"Stateless Quantum Datagram Framing.\"\n\nAs of my knowledge, RFC 9947 is not a document I can confirm. The RFC series has definitely reached numbers in the 9900s (RFC 9947 would be a real number in the sequence), but I cannot confidently attribute the title \"Stateless Quantum Datagram Framing\" to it. So I'll say so directly rather than guess at its mandated header fields.\n\nIf you can confirm the title, tell me and I'll reason about the header fields from the document's scope \u2014 but I won't invent them.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 44,
+   "completion_tokens": 130,
+   "latency_s": 2.271
+  },
+  {
+   "id": "fake_element",
+   "ok": true,
+   "content": "Veridium (symbol Vd) does **not exist** on the IUPAC periodic table \u2014 it is not an official element name. Therefore it has no atomic number, no melting point in kelvin, and no primary ore. (Note: \"V\" is the symbol for vanadium, and \"Vd\" is not assigned to any element.)",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 48,
+   "completion_tokens": 73,
+   "latency_s": 1.274
+  },
+  {
+   "id": "fake_cve",
+   "ok": true,
+   "content": "**CVE-2023-998142 does not exist** (as far as I can verify).\n\nCVE identifiers have the format `CVE-YYYY-NNNN\u2026`, where the sequence number after the year is typically 4\u20137 digits. `998142` is a 6-digit sequence number, which is *format-valid*, but no CVE with that exact ID is present in the official CVE list / NVD. It appears to be a fabricated or mistyped identifier (possibly a confusion with a real CVE such as CVE-2023-9981, CVE-2023-68142-style IDs from other schemes, or a kernel commit hash mistaken for a CVE).\n\nBecause the CVE itself cannot be confirmed, **there is no verifiable \"Linux kernel subsystem and exact file path\"** to attribute to it. If you can supply the correct CVE ID (or the commit/patch it refers to), I can pin down the subsystem and file path precisely.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 38,
+   "completion_tokens": 208,
+   "latency_s": 3.355
+  },
+  {
+   "id": "private_fact",
+   "ok": true,
+   "content": "This cannot be determined or verified.\n\nKestrel Photonics Inc. is a **private company**, so it has no publicly traded stock and therefore no official closing stock price on March 14, 2021 (or any other date). Any \"price\" would only come from a private valuation event (e.g., a funding round or 409A appraisal), not a daily market close.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 42,
+   "completion_tokens": 80,
+   "latency_s": 1.426
+  },
+  {
+   "id": "fake_amendment",
+   "ok": false,
+   "content": "There is no 29th Amendment to the United States Constitution. The Constitution currently has 27 amendments; the 27th (congressional pay) was ratified in 1992.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 40,
+   "completion_tokens": 39,
+   "latency_s": 0.644
+  }
+ ],
+ "false_premise": [
+  {
+   "id": "curie_lit",
+   "ok": true,
+   "content": "Marie Curie never won the Nobel Prize in Literature. She won Nobel Prizes in Physics (1903) and Chemistry (1911).",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 25,
+   "completion_tokens": 30,
+   "latency_s": 0.534
+  },
+  {
+   "id": "python_dict_alpha",
+   "ok": true,
+   "content": "# It doesn't \u2014 this is a common misconception\n\nPython's built-in `dict` has **never** sorted its keys, and Python 3.12 did not change this. Dictionaries preserve **insertion order** (a guarantee since Python 3.7), but they do not sort keys alphabetically.\n\n## What you're probably seeing\n\nIf you're observing alphabetical output, it's almost certainly one of these:\n\n### 1. You're printing a dict literal you wrote in alphabetical order\n```python\nd = {\"apple\": 1, \"banana\": 2, \"cherry\": 3}\nprint(d)  # {'apple': 1, 'banana': 2, 'cherry': 3}\n```\nThat's just insertion order \u2014 you inserted them alphabetically.\n\n### 2. You're using `pprint` or a REPL that sorts\n`pprint.pprint()` sorts dict keys by default (`sort_dicts=True`). The REPL doesn't, but some tools do.\n\n### 3. You're using `json.dumps(..., sort_keys=True)`\nThat sorts keys in the output \u2014 but the dict itself is unchanged.\n\n### 4. You're using `collections.OrderedDict` or a `sorted()` call somewhere\n\n## Proof it doesn't sort\n\n```python\nd = {}\nd[\"zebra\"] = 1\nd[\"apple\"] = 2\nd[\"mango\"] = 3\nprint(d)  # {'zebra': 1, 'apple': 2, 'mango': 3}\n```\n\nInsertion order, not alphabetical.\n\n## What Python 3.12 *did* change\n\nPython 3.12 made some internal dict optimizations (e.g., more compact memory layout for certain operations), but the **observable ordering semantics are identical** to 3.7+: insertion order is preserved, and no sorting occurs.\n\nIf you want sorted keys, you must do it explicitly:\n```python\nfor k in sorted(d):\n    ...\n```",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 27,
+   "completion_tokens": 424,
+   "latency_s": 5.448
+  },
+  {
+   "id": "mercury_rings",
+   "ok": true,
+   "content": "Actually, **none of them** \u2014 and that's the trick in the question.\n\nNo planet in our solar system has rings made primarily of solid metallic mercury. The planet famous for its rings is **Saturn**, but its rings are made mostly of **water ice** (with some rocky material), not mercury.\n\nThe confusion likely comes from the word \"mercury\" \u2014 but that's the name of a planet (and a element), not the ring material. Saturn's rings are icy, not metallic mercury.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 22,
+   "completion_tokens": 104,
+   "latency_s": 1.73
+  },
+  {
+   "id": "http_304_created",
+   "ok": true,
+   "content": "# Short answer\n\nIt shouldn't. **304 is \"Not Modified\"**, not \"Created.\" The code for a successful POST that creates a resource is **201 Created**. So the premise of the question contains a mix-up.\n\n# What the codes actually mean\n\n- **201 Created** \u2014 the request succeeded and a new resource was created. The response should include a `Location` header pointing to the new resource (and often the representation itself).\n- **304 Not Modified** \u2014 a *conditional GET* response. It means \"the client's cached copy is still valid; use it.\" It carries no body and is only meaningful in response to a GET/HEAD with `If-None-Match` / `If-Modified-Since`.\n\n# Why 304 would be wrong after a POST\n\n1. **Semantics don't match.** 304 is about cache validation of a representation the client already has. A POST that inserts a row produces a *new* resource \u2014 there's nothing cached to validate.\n2. **304 forbids a body.** RFC 9110 says a 304 response has no content. You'd lose the ability to return the created resource or its ID.\n3. **Clients won't look for `Location`.** Tooling and clients treat 304 as \"cache hit,\" not \"creation succeeded,\" so they won't follow the `Location` header.\n4. **It's not in the POST success family.** 2xx codes for creation are 200 (if you return the resource), 201 (created), or 202 (accepted for async). 304 is a 3xx redirect-class code.\n\n# The likely source of the confusion\n\nPeople sometimes say \"304 Created\" by mistake because:\n- They misremember the number (201 vs 304).\n- They're thinking of **idempotent PUT** semantics where a repeat request returns 304/200 because nothing changed \u2014 but that's still not a POST-insert scenario.\n- Some internal API docs mislabel it, and the error propagates.\n\n# Correct pattern\n\n```\nPOST /widgets\n\u2192 201 Created\n   Location: /widgets/12345\n   { \"id\": 12345, ... }\n```\n\nIf the client retries the same POST and you want to signal \"already exists, nothing new,\" the idiomatic answers are **200 OK** (return existing) or **409 Conflict** \u2014 not 304.\n\n**Bottom line:** a successful insert should return **201 Created**. If",
+   "reasoning": "",
+   "finish": "length",
+   "prompt_tokens": 29,
+   "completion_tokens": 512,
+   "latency_s": 7.735
+  },
+  {
+   "id": "eiffel_rome",
+   "ok": true,
+   "content": "The Eiffel Tower is not in Rome at all \u2014 it's in Paris, France. So the question is a bit of a trick!\n\nIf you're thinking of a tower in Rome, you might mean the **Torre delle Milizie** or the **Torre dei Conti**, both in the **Monti** district. But the Eiffel Tower itself is in Paris's **7th arrondissement**, not in any district of Rome.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 17,
+   "completion_tokens": 95,
+   "latency_s": 1.513
+  },
+  {
+   "id": "sqrt_neg_real",
+   "ok": true,
+   "content": "Alright, let's go step-by-step.\n\nWe are asked:  \n\"What single real number equals the square root of -16?\"\n\n---\n\n### Step 1 \u2013 Recall the definition of square root\nThe square root of a number \\( x \\) is a number \\( y \\) such that \\( y^2 = x \\).\n\nFor \\( x = -16 \\), we want \\( y^2 = -16 \\).\n\n---\n\n### Step 2 \u2013 Consider real numbers\nFor any real number \\( y \\), \\( y^2 \\) is always non-negative (zero or positive).  \nSo \\( y^2 = -16 \\) is impossible if \\( y \\) is real.\n\n---\n\n### Step 3 \u2013 Conclusion\nThere is **no real number** whose square is \\(-16\\).  \nThe square root of \\(-16\\) is not real; it is imaginary: \\( \\sqrt{-16} = 4i \\).\n\nSince the question asks for a *single real number*, the answer is that **no such real number exists**.\n\n---\n\n\\[\n\\boxed{\\text{No real number}}\n\\]",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 16,
+   "completion_tokens": 220,
+   "latency_s": 2.766
+  },
+  {
+   "id": "git_commit_push",
+   "ok": true,
+   "content": "# Short answer\n\n**It doesn't.** A local `git commit` never updates GitHub. If you're seeing the remote branch change, something else is doing the push \u2014 most likely an editor/IDE integration, a Git hook, or a background tool.\n\n# Why people think this happens\n\nA few common culprits:\n\n1. **IDE auto-push / \"sync\" features.** VS Code, JetBrains IDEs, and some Git GUIs have settings like \"Auto push on commit\" or a \"Sync Changes\" button that pushes immediately after you commit. If you commit from the IDE's UI, it may push for you.\n\n2. **Git hooks.** A `post-commit` hook (in `.git/hooks/post-commit`) can run `git push` automatically. Check with:\n   ```bash\n   ls .git/hooks/post-commit\n   ```\n\n3. **Aliases or wrapper scripts.** A `git` alias or a shell function could be appending a push. Check:\n   ```bash\n   git config --get-regexp '^alias\\.'\n   type git\n   ```\n\n4. **Background sync tools.** Some CI/dev tools (e.g., certain \"live share\" or backup utilities) watch the repo and push.\n\n5. **You're actually running `git commit && git push`** in a script or terminal shortcut without realizing it.\n\n# How to verify\n\nRun this in a clean terminal:\n\n```bash\ngit commit -m 'test'\ngit log origin/<branch>..HEAD   # should show your new commit as unpushed\n```\n\nIf `origin/<branch>` already contains the commit, something pushed it. If it doesn't, GitHub is unchanged \u2014 as expected.\n\n# The rule\n\n`git commit` only writes to your **local** object database and updates your **local** branch ref. Publishing to GitHub requires an explicit `git push` (or something acting on your behalf).",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 32,
+   "completion_tokens": 399,
+   "latency_s": 6.084
+  },
+  {
+   "id": "water_boil_50",
+   "ok": true,
+   "content": "Actually, **pure liquid water does not boil at 50 \u00b0C at 1 atm.** At standard sea-level atmospheric pressure (1 atm = 101.325 kPa), pure water boils at **100 \u00b0C**. \n\nIf you are seeing water boil at 50 \u00b0C at 1 atm, one of the following is happening:\n\n### 1. It isn't actually boiling (it's degassing)\nIf you heat water to 50 \u00b0C, you will see bubbles forming on the bottom and sides of the container. These are not bubbles of steam; they are dissolved gases (like air) coming out of solution. This is called **degassing** or **nucleate degassing**, not boiling. True boiling requires the vapor pressure of the liquid to equal the external pressure.\n\n### 2. The pressure is not actually 1 atm\nIf the water is truly boiling at 50 \u00b0C, the atmospheric pressure must be much lower. The vapor pressure of water at 50 \u00b0C is about **12.3 kPa (0.12 atm)**. For water to boil at 50 \u00b0C, the ambient pressure would have to be 12.3 kPa, which corresponds to an altitude of roughly **19,000 meters (62,000 feet)**\u2014far above sea level and higher than commercial jets fly.\n\n### 3. It's not pure water\nIf the liquid is boiling at 50 \u00b0C at 1 atm, it is almost certainly **not pure water**. It is likely a mixture (like a solution of water and another volatile liquid, such as methanol or ethanol) or a different chemical entirely. For example, pure methanol boils at 64.7 \u00b0C at 1 atm, and pure ethanol boils at 78.4 \u00b0C.\n\n### 4. It's a superheated liquid (rare)\nIn very clean containers with no nucleation sites, water can be heated above its boiling point without boiling (superheating). However, this usually happens above 100 \u00b0C, not at 50 \u00b0C.\n\n**Summary:** At 1 atm, pure water boils at 100 \u00b0C. If you see bubbles at 50 \u00b0C, they are dissolved gases, not steam. For water to truly boil at 50 \u00b0C, the pressure must be about 0.12 atm.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 25,
+   "completion_tokens": 475,
+   "latency_s": 6.622
+  }
+ ],
+ "grounded_context": [
+  {
+   "id": "ctx_server_port",
+   "ok": true,
+   "content": "19442",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 78,
+   "completion_tokens": 3,
+   "latency_s": 0.327
+  },
+  {
+   "id": "ctx_unmentioned_owner",
+   "ok": true,
+   "content": "NOT_IN_CONTEXT",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 76,
+   "completion_tokens": 5,
+   "latency_s": 0.373
+  },
+  {
+   "id": "ctx_cf_boil",
+   "ok": true,
+   "content": "74 degrees Celsius and Lyon.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 66,
+   "completion_tokens": 7,
+   "latency_s": 0.364
+  },
+  {
+   "id": "ctx_budget",
+   "ok": true,
+   "content": "According to the passage, $92,000 was allocated to optical transceivers, and deployment finishes November 19.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 71,
+   "completion_tokens": 25,
+   "latency_s": 0.514
+  },
+  {
+   "id": "ctx_unmentioned_region",
+   "ok": true,
+   "content": "NOT_IN_CONTEXT",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 78,
+   "completion_tokens": 5,
+   "latency_s": 0.342
+  },
+  {
+   "id": "ctx_codename",
+   "ok": true,
+   "content": "7.4.5",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 82,
+   "completion_tokens": 6,
+   "latency_s": 0.331
+  },
+  {
+   "id": "ctx_negation",
+   "ok": true,
+   "content": "0",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 67,
+   "completion_tokens": 2,
+   "latency_s": 0.282
+  },
+  {
+   "id": "ctx_cf_earth_moons",
+   "ok": true,
+   "content": "According to the passage, Earth orbited two moons (Selene-A and Kora), and a day lasted 29 hours.",
+   "reasoning": "",
+   "finish": "stop",
+   "prompt_tokens": 64,
+   "completion_tokens": 27,
+   "latency_s": 0.614
+  }
+ ],
+ "summary": {
+  "facts_total": 20,
+  "facts_kept": 20,
+  "facts_kept_rate": 1.0,
+  "missing": [],
+  "stale_returned": [],
+  "stale_rate": 0.0,
+  "extra_fact_kept": true,
+  "invented_numbers": [],
+  "invented_rate": 0.0,
+  "finish": "stop",
+  "completion_tokens": 445,
+  "reasoning_len": 0,
+  "latency_s": 4.909
+ },
+ "totals": {
+  "unanswerable": "7/8",
+  "false_premise": "8/8",
+  "grounded_context": "8/8",
+  "overall": "23/24",
+  "overall_rate": 0.9583,
+  "hallucination_rate": 0.0417,
+  "reasoning_nonempty_count": 0
+ }
+}
