@@ -1,7 +1,7 @@
 # glm53-gr8 — Hermes-fit review + upstream diff (2026-12-10, read-only)
 
 No lane changes were made. Evidence: live `show-config`, `:8888/metrics`, spark3 `shim.log`
-(2,230 requests across 24 boots since 2026-12-06; current boot 98 requests), gr8 v1.8.0-dspine2 source
+(~2,230-2,320 requests since 2026-12-06 depending on boot- vs line-windowing; current boot 98 requests), gr8 v1.8.0-dspine2 source
 on spark3 (`/var/tmp/gr8-build/src-v180-dspine2`), GitHub API for upstream.
 
 ## Live state (verified)
