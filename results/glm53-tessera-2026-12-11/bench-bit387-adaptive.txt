@@ -1,0 +1,6 @@
+bit387-adaptive C1 code {'ttft': 0.45, 'toks': 700, 'dec': 70.5}
+bit387-adaptive C1 prose {'ttft': 0.33, 'toks': 674, 'dec': 32.7}
+bit387-adaptive C1 json {'ttft': 0.23, 'toks': 700, 'dec': 60.1}
+bit387-adaptive C2 aggregate 117.3 tok/s
+bit387-adaptive C4 aggregate 141.2 tok/s
+bit387-adaptive C8 aggregate 208.7 tok/s

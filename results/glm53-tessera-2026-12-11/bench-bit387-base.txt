@@ -1,0 +1,6 @@
+bit387-base C1 code {'ttft': 0.22, 'toks': 700, 'dec': 71.9}
+bit387-base C1 prose {'ttft': 0.32, 'toks': 683, 'dec': 30.0}
+bit387-base C1 json {'ttft': 0.22, 'toks': 700, 'dec': 65.8}
+bit387-base C2 aggregate 95.3 tok/s
+bit387-base C4 aggregate 137.2 tok/s
+bit387-base C8 aggregate 171.4 tok/s
