@@ -1,0 +1,6 @@
+qh280-512k C1 code {'ttft': 0.47, 'toks': 700, 'dec': 27.3}
+qh280-512k C1 prose {'ttft': 0.33, 'toks': 700, 'dec': 34.8}
+qh280-512k C1 json {'ttft': 0.2, 'toks': 700, 'dec': 31.5}
+qh280-512k C2 aggregate 43.6 tok/s
+qh280-512k C4 aggregate 58.8 tok/s
+qh280-512k C8 aggregate 90.5 tok/s

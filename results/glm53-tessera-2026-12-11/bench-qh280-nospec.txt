@@ -1,0 +1,3 @@
+qh280-nospec C1 code {'ttft': 0.44, 'toks': 656, 'dec': 26.4}
+qh280-nospec C1 prose {'ttft': 0.34, 'toks': 700, 'dec': 25.7}
+qh280-nospec C1 json {'ttft': 0.2, 'toks': 700, 'dec': 25.7}

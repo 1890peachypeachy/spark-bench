@@ -1,0 +1,6 @@
+sa280-768k C1 code {'ttft': 0.44, 'toks': 682, 'dec': 81.4}
+sa280-768k C1 prose {'ttft': 0.32, 'toks': 700, 'dec': 33.9}
+sa280-768k C1 json {'ttft': 0.2, 'toks': 700, 'dec': 76.8}
+sa280-768k C2 aggregate 110.6 tok/s
+sa280-768k C4 aggregate 171.0 tok/s
+sa280-768k C8 aggregate 225.7 tok/s
