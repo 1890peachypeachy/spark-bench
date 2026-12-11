@@ -111,3 +111,26 @@ Sources: Antigravity on victor-mb-pro (`~/.gemini/antigravity/conversation_summa
   keep=all also stores first-turn snapshots (one-shot aux and cron calls), which push out real conversations;
   keep=sessions stores a run only after a continuation hit (gr8 docs/DEEPSEEK.md:215-216, GLM-5.3.md:161-171).
   This matches the observed store churn.
+
+## Part 4: Staging GLM-5.3 1.0 + kfly + vision + Tessera 0.7.0 (started 2026-12-10 19:11 PST)
+Thread (fxtwitter conversation API): only links are HF kindlingai/glm-5.3-exlr8-k2-k3-k4 and github kindlingai/tessera
+(0.7.0); mmastrac: "does need the latest Tessera".
+
+Weight diff v1.0 tag (a79b2811ef) vs our live 9e25c28 (HF blob oids):
+| group | status | files | GB |
+|---|---|---|---|
+| dense | changed | 78 | 11.1 |
+| experts k4, layers 43-67 (+ their .index) | changed | 25 (+25) | 121.3 (+0.3) |
+| experts k2 / k3 / other k4 | same | 75 / 76 / 50 | 181.2 / 276.5 / 242.5 |
+| manifests | 11 changed, 4 new (qh280/qh322/qh387 safetensors) | | 0.9 |
+| index-slices | removed (gr8 uses these) | 75 | 4.3 |
+Total v1.0 = 838.4 GB / 799 files; 132.7 GB changed. Our nodes hold only 73 GB per-rank slices, so a full copy is needed.
+
+Run (fleet-bulk-transfers split): spark1 640 files / 419.2 GB lands at /var/tmp/kindling/glm-5.3-exlr8-k2-k3-k4-v1.0
+(local disk, not the NFS export: spark3 only has 640G free). spark2 159 files / 419.3 GB lands at
+/var/tmp/kindling-stage/... and is pulled to spark1 over the fabric (rsync --bwlimit 400 MB/s to protect the gr8 RoCE lane).
+Markers/logs: spark1:/var/tmp/kindling/run/{runner.log,FANIN_STATUS.log,VERIFY.log,VERIFIED.txt}, spark2:/var/tmp/kindling-stage/run.
+Extras (spark1 /var/tmp/kindling): glm-5.3-kfly @6392786, glm-5.3-vision @main sha, tessera-0.7.0 (linux-arm64 binary,
+SHA256SUMS-checked, + source at tag v0.7.0). Post-landing spark1 disk will be about 85% used.
+Note: kfly is a Tessera drafter and DSpine2 lives in our gr8 fork. "DSpine2 at C1 + kfly at C2+" needs one of them
+ported to the other engine.
