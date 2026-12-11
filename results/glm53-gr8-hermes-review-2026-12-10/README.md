@@ -89,3 +89,25 @@ Sources: Antigravity on victor-mb-pro (`~/.gemini/antigravity/conversation_summa
 | Loop watchdog (acceptance ~1.0 for >30 s) | Ling bf16-state loop at 133K | not present |
 | Idle-gated restarts (60 s running=0) | Ling | adopt for any A/B restart |
 | "exact 1/4" since MTP=3, MOE_UNION_CAP=32 is lossy | GLM hill-climb | open; README "strictly lossless" claim is wrong |
+
+## Part 3: Kindling "golden" GLM-5.3 1.0 + Tessera (x.com/mmastrac/status/2131218615810863486, 2026-12-11 UTC)
+- HF kindlingai/glm-5.3-exlr8-k2-k3-k4 tag v1.0 (52099cbcee, set id 2faf08f3...). History was squashed on 12-09.
+  Changes: dense core re-encoded at K6 mul1-f16, kv_b as int8 g64, K4 experts of layers 43-67 re-encoded pmul1x,
+  new safetensors manifests qh280/qh322/qh387 (tuned norms and expert scales, no extra bytes).
+- KL on model-written text: bit280 0.0462 -> 0.0446 (-3.3%); qh280 0.0430 (-6.9% vs 0.7 bit280, same 274 GB);
+  bit387 0.0210 (371 GB).
+- **gr8 cannot load 1.0.** It needs an exlr8-v4 reader (int8 g64, mul1-f16, pmul1x, safetensors manifests), and
+  index-slices/ was removed. The card says to use tag v0.7 for existing engines. "Supported today" means Tessera only.
+- Tweet card (Tessera, bit387, TP4, kfly, vision): max context / KV pool **163,840**. C1 code 65.5 / prose 34.7 /
+  structured 82.5; prefill 8K 1,713 / 32K 1,514 / 128K 1,366; total C1 47.2, C2 74.0, C4 70.2, C8 98.6.
+  bit387 does not fit Hermes (prompt p90 239K, max 506K).
+- Tessera (kindlingai/tessera, MIT, v0.7.0 2026-12-11, created 2026-11-09): recipe examples/recipes/glm53-gb10x4
+  pins **our exact weights 9e25c28 bit280**, with max_model_len 1048576, slots 8, kv fp8, reuse_prefix, moe tp,
+  sums arx. It has none of our gr8 levers: busy guard, SSD store, share limit, DSpine2, PLD/ngram.
+- kfly drafter and the vision sidecar are CC BY-NC-ND 4.0, so business use needs a licence check. DFlash2 is Apache 2.0.
+- gr8 upstream has had no commits since 2026-12-08, while Kindling's activity is in tessera, cli and recipes.
+- Kindling's own gr8 4x recipe (kindlingai/recipes glm-5.3/dgx-spark/4x/exlr8-fp8kv-gr8) uses
+  KV_STORE ...size=200G,keep=**sessions** and GR8_KV_SHARE_PAGES=1. Our lane runs keep=**all** at 100G.
+  keep=all also stores first-turn snapshots (one-shot aux and cron calls), which push out real conversations;
+  keep=sessions stores a run only after a continuation hit (gr8 docs/DEEPSEEK.md:215-216, GLM-5.3.md:161-171).
+  This matches the observed store churn.
