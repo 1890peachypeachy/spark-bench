@@ -39,3 +39,53 @@ on spark3 (`/var/tmp/gr8-build/src-v180-dspine2`), GitHub API for upstream.
 - D: next image rebuild: cherry-pick #711 + #712.
 
 `analyze_shim.py` reproduces the shim numbers.
+
+## Part 2: KV / sequence lessons from the Ergo, Ling, ERNIE and GLM Antigravity sessions (2026-12-10 evening)
+Sources: Antigravity on victor-mb-pro (`~/.gemini/antigravity/conversation_summaries.db`, FTS text of e1c02762 GLM,
+9e2ea698 Ergo and 02e5ef4b Ling); the spark-ergo, Ling-Tuned, ERNIE and glm-5.3-exlr8 fork repos; live spark3 g6m4.r0.err.
+
+### Biggest finding: Hermes, not gr8, breaks the KV prefix
+- Since the 01:27 UTC boot: 109 reuse lines. Every hit reused all of its LCP (retained = floor64(lcp)).
+- 10 large misses (>20K recomputed) account for ~430K of the ~645K computed prompt tokens (~67%).
+- 4 of the 5 mid-history partial hits (req 8/52/84/100) line up to the minute with Hermes Brush
+  `proactive_prune` commits (17:44, 18:02, 18:26, 18:43 PST). Each commit rewrote old tool results in place
+  (e.g. msg 9 of 362 became a `[SKILL_PRUNED ...]` stub, seen in a request dump), so 26-54K tokens had to be
+  prefilled cold again.
+- Cause: `compression.proactive_prune_tokens: 96000` in all 17 profiles, which equals the Hermes prompt p50 (~93-101K).
+  The cold-clock prune does NOT fire: the Tailscale CGNAT base_url counts as local, so it is "never cold".
+- Within a session, the system prompt and tool JSON are byte-stable. Sessions of the same profile share 45-60K chars
+  of system prompt.
+- Proposed fix (needs Victor's approval, Hermes config only): set proactive_prune_tokens to 0 (or >=400K) for
+  profiles that run on the gr8 lane. Cost: longer contexts. Measured solo decode is 32.2 tok/s at 48-128K vs 31.3 at
+  >128K, so decode is flat past 48K.
+
+### SSD KV store is full and churning
+- The store sits at 30.4K of 30.6K blocks, with 71-72 entries / 26-27 prefixes.
+- Over 4,517 s: 15.1 GB spilled, 5.2 GB restored (all of it right after boot), 9 entries (13.4 GB) dropped.
+- req 2 (an 81K chat resumed after boot) found only the 768-token system prefix.
+- Option: size=100G -> 200G, which the fork examples already use. spark4 has 208G free; with +100G it keeps ~108G.
+  Needs a restart. Measure the drop rate before and after.
+
+### Headroom
+- MemAvailable is 4.4-4.8 GiB per node now, vs 11.74 GiB at boot.
+- Ergo lesson: size from free memory after the peak prefill, not at idle. 14 GiB/rank KV took spark3 to 347 MiB.
+- Do not add memory-hungry knobs (prefill 8192, bigger CAP, KV_SHARE_PAGES) until peak free memory has been sampled.
+
+### Lessons table (from the readers)
+| Lesson | Source | gr8 status |
+|---|---|---|
+| REUSE_GRID=64 | GLM E7 | live |
+| SSE early headers / keepalive | Ergo/GLM | live |
+| TC=106/SL=3 on every RDMA path | Ergo (+41% prefill) | live (FABRIC_TC=106); QoS active |
+| MTP from per-position acceptance | Ling (MTP2 won) | live 73/49/31% -> keep MTP 3 |
+| Thinking budget + replay gate | Ling v13 | not set on gr8; replay script at Ling-Tuned bench/reasoning_replay.py (case builder not committed) |
+| Seq slots sized to real concurrency | Ling (48->16 freed 2.5 GiB) | SESS 8 vs Hermes C1-2: worth measuring what SESS 4 frees |
+| Prefill chunk 4096 vs 8192 | Ergo (8192 +4 GiB) / Ling (4096 better on L2) | keep 4096 (no headroom) |
+| BF16 vs FP8 KV | Ling (+20% live decode, vLLM Triton smem) | keep fp8 (vLLM-specific cause) |
+| INT4 KV on v1.8.0 | GLM E6 (rejected on v1.2.0) | never retried |
+| CP_R2 / CP_STEP_ROWS+SEG / CP_STRIPE | gr8 docs | never tried |
+| GR8_S2_KEEP_MS (#275) | Ergo session | not shippable on v1.8.0 without a rebase |
+| Mixed greedy+sampled PAD bug gate | ERNIE 8e39898 | add c8-mix probe to the gr8 gate |
+| Loop watchdog (acceptance ~1.0 for >30 s) | Ling bf16-state loop at 133K | not present |
+| Idle-gated restarts (60 s running=0) | Ling | adopt for any A/B restart |
+| "exact 1/4" since MTP=3, MOE_UNION_CAP=32 is lossy | GLM hill-climb | open; README "strictly lossless" claim is wrong |
