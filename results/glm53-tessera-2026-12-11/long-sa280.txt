@@ -1,0 +1,4 @@
+sa280-100000 cold {'prompt': 96754, 'cached': 2, 'ttft': 73.58, 'prefill_tps': 1315, 'dec': 8.9, 'text': 'MAGENTA-4471'}
+sa280-100000 warm {'prompt': 97285, 'cached': 96761, 'ttft': 1.29, 'prefill_tps': 75175, 'dec': 20.7, 'text': 'Tool result 3 contains a dense stream of technical tokens including paths, requests, retries, errors, sessions, and mode'}
+sa280-230000 cold {'prompt': 222295, 'cached': 23, 'ttft': 192.94, 'prefill_tps': 1152, 'dec': 10.8, 'text': 'MAGENTA-4471'}
+sa280-230000 warm {'prompt': 222808, 'cached': 222302, 'ttft': 1.34, 'prefill_tps': 166418, 'dec': 25.4, 'text': 'Tool result 3 contains a dense stream of identifiers mixing model, node, agent, session, cache, server, tool, path, pref'}

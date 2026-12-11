@@ -1,0 +1,6 @@
+sa280-mtp3 C1 code {'ttft': 0.05, 'toks': 662, 'dec': 85.1}
+sa280-mtp3 C1 prose {'ttft': 0.06, 'toks': 661, 'dec': 20.7}
+sa280-mtp3 C1 json {'ttft': 0.05, 'toks': 700, 'dec': 79.4}
+sa280-mtp3 C2 aggregate 160.2 tok/s
+sa280-mtp3 C4 aggregate 204.7 tok/s
+sa280-mtp3 C8 aggregate 253.9 tok/s
