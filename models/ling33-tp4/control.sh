@@ -13,11 +13,11 @@ verify)
 up)
  for n in "${nodes[@]}"; do
   echo "Checking $n"
-  remote "$n" 'set -e; cd /var/tmp/models/ling33-runtime; test -f READY; test -s pinned/vllm/__init__.py; test -s draft.json; test -s ../Ling-3.3-flash-NVFP4/config.json; docker inspect ling33-base:dev845 --format "{{.Id}}"|grep -q 3cc9fac62fb72e6f; test -z "$(docker ps --format "{{.Names}}"|grep -E "^(ling33-tp4|spark-ds41f)$")"; nvidia-smi --query-compute-apps=pid --format=csv,noheader|grep . && exit 1; test $(free -g|awk "/Mem:/{print \$7}") -ge 110; test -z "$(ss -Htl "sport = :8899 or sport = :29551")"'
+  remote "$n" 'set -e; cd /var/tmp/models/ling33-runtime; test -f READY; test -s pinned/vllm/__init__.py; test -s draft.json; test -s ../Ling-3.3-flash-NVFP4-FP8T/config.json; docker image inspect ling33-sparknet:v1 >/dev/null; cd ~/ling33/kit; test -s fp8.py; test -s launch-exp.sh; test -s exp/b12x_262k.env; if [ "'"${SPARK_LANE_DRY:-0}"'" = 1 ]; then exit 0; fi; test -z "$(docker ps --format "{{.Names}}"|grep -E "^(ling33-tp4|spark-ds41f)$")"; nvidia-smi --query-compute-apps=pid --format=csv,noheader|grep . && exit 1; test $(free -g|awk "/Mem:/{print \$7}") -ge 110; test -z "$(ss -Htl "sport = :8899 or sport = :29551")"'
  done
  if [ "${SPARK_LANE_DRY:-0}" = 1 ]; then exit 0; fi
  for r in 1 2 3 0; do
-  remote "${nodes[$r]}" "bash -s -- $r 8899 32768 0" < launch.sh
+  remote "${nodes[$r]}" "bash ~/ling33/kit/launch-exp.sh $r b12x_262k"
  done
  for i in {1..120}; do
   sleep 10
