@@ -1,0 +1,7 @@
+set -e
+ssh spark3 'cd ~/ling33; timeout 4800 bash run_arms.sh hy128'
+if ssh spark3 'cd ~/ling33/arms/hy128; grep -q LING_HYBRID_DG boot-r0.log && grep -q "math=True.*tool=True" hc.log && grep -q "JSON_RESULT" lc.log'; then
+ ssh spark3 'cd ~/ling33; timeout 4800 bash run_arms.sh hy1024'
+else
+ ssh spark3 'cd ~/ling33; timeout 4800 bash run_arms.sh dgnet262'
+fi
