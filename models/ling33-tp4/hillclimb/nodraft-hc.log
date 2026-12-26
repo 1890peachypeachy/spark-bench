@@ -1,0 +1,8 @@
+[nodraft] GATES: math=True ('391'), tool=True
+[nodraft] C1 mean=15.47 tok/s | {'code': 15.45, 'json': 15.44, 'math': 15.46, 'explain': 15.52} | MTP accept=1.0
+[nodraft] PF16K (18800 tok): cold=10.77s (1745.1 tok/s) | warm=0.48s
+[nodraft] C= 4: total=  50.7 tok/s | per= 12.7 | avg_TTFT=0.37s
+[nodraft] C= 8: total=  81.6 tok/s | per= 10.2 | avg_TTFT=0.55s
+[nodraft] C=16: total=  80.1 tok/s | per=  5.0 | avg_TTFT=10.12s
+[nodraft] C=32: total=  81.7 tok/s | per=  2.6 | avg_TTFT=28.68s
+JSON_RESULT:{"label": "nodraft", "ts": "2026-12-25 16:55:58", "gate_math": true, "gate_tool": true, "c1_mean": 15.47, "c1_by_type": {"code": 15.45, "json": 15.44, "math": 15.46, "explain": 15.52}, "c1_mtp_accept": 1.0, "pf16k_toks": 18800, "pf16k_cold_ttft": 10.77, "pf16k_cold_tps": 1745.1, "pf16k_warm_ttft": 0.48, "conc": {"c4": {"total_tps": 50.7, "per_stream": 12.7, "avg_ttft": 0.37}, "c8": {"total_tps": 81.6, "per_stream": 10.2, "avg_ttft": 0.55}, "c16": {"total_tps": 80.1, "per_stream": 5.0, "avg_ttft": 10.12}, "c32": {"total_tps": 81.7, "per_stream": 2.6, "avg_ttft": 28.68}}}
