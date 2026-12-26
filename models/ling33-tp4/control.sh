@@ -15,11 +15,11 @@ verify)
 up)
  for n in "${nodes[@]}"; do
   echo "Checking $n"
-  remote "$n" 'set -e; cd /var/tmp/models/ling33-runtime; test -f READY; test -s pinned/vllm/__init__.py; test -s draft.json; test -s ../Ling-3.3-flash-NVFP4-FP8T/config.json; test -f ../Ling-3.3-flash-dspark-5f452e1/VERIFIED; test -s ../Ling-3.3-flash-dspark-5f452e1/draft_model.safetensors; docker image inspect ling33-sparknet:v1 >/dev/null; cd ~/ling33/kit; test -s fp8.py; test -s csa1225.py; test -s launch-exp.sh; test -s exp/b12x_262k.env; test -s exp/csa262.env; test -s exp/orig5b12x.env; if [ "'"${SPARK_LANE_DRY:-0}"'" = 1 ]; then exit 0; fi; test -z "$(docker ps --format "{{.Names}}"|grep -E "^(ling33-tp4|spark-ds41f)$")"; nvidia-smi --query-compute-apps=pid --format=csv,noheader|grep . && exit 1; test $(free -g|awk "/Mem:/{print \$7}") -ge 110; test -z "$(ss -Htl "sport = :8899 or sport = :29551")"'
+  remote "$n" 'set -e; cd /var/tmp/models/ling33-runtime; test -f READY; test -s pinned/vllm/__init__.py; test -s draft.json; test -s ../Ling-3.3-flash-NVFP4-FP8T/config.json; test -f ../Ling-3.3-flash-dspark-7516999/VERIFIED; test -s ../Ling-3.3-flash-dspark-7516999/draft_model.safetensors; docker image inspect ling33-sparknet:v1 >/dev/null; cd ~/ling33/kit; test -s fp8.py; test -s csa1225.py; test -s scheduler_il.py; test -s launch-exp.sh; test -s exp/b12x_262k.env; test -s exp/csa262.env; test -s exp/d26k5.env; test -s exp/d26k5_il5.env; if [ "'"${SPARK_LANE_DRY:-0}"'" = 1 ]; then exit 0; fi; test -z "$(docker ps --format "{{.Names}}"|grep -E "^(ling33-tp4|spark-ds41f)$")"; nvidia-smi --query-compute-apps=pid --format=csv,noheader|grep . && exit 1; test $(free -g|awk "/Mem:/{print \$7}") -ge 110; test -z "$(ss -Htl "sport = :8899 or sport = :29551")"'
  done
  if [ "${SPARK_LANE_DRY:-0}" = 1 ]; then exit 0; fi
  for r in 1 2 3 0; do
-  remote "${nodes[$r]}" "bash ~/ling33/kit/launch-exp.sh $r orig5b12x"
+  remote "${nodes[$r]}" "bash ~/ling33/kit/launch-exp.sh $r d26k5_il5"
  done
  for i in {1..120}; do
   sleep 10
