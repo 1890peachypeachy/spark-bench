@@ -312,14 +312,19 @@ cleanup_dead_containers() {
 # This helper runs a command with a hard wall-clock cap and returns 124 on timeout
 # (matching GNU timeout's convention) so the existing `if ! timeout ...` logic works.
 # FIXED 2026-09-25: rotation was broken on the Mac because of this.
+# FIXED 2026-12-16: GNU timeout/gtimeout exec a PROGRAM, so a shell function (dsv4114_ssh, sshx)
+# failed instantly with "timeout: failed to run command 'dsv4114_ssh'" once Homebrew coreutils put
+# `timeout` on the Mac's PATH — dsv41-1214 up AND down, and ergo-tp4 up, never ran. Functions now
+# always take the portable fallback below, which runs them in a subshell.
 timeout_run() {
   local secs="$1"; shift
   if [[ -n "$DRY" ]]; then info "dry run: would run (cap ${secs}s): $*"; return 0; fi
-  if command -v timeout >/dev/null 2>&1; then
+  if declare -F "$1" >/dev/null 2>&1; then
+    :   # shell function: GNU timeout cannot exec it; use the portable fallback
+  elif command -v timeout >/dev/null 2>&1; then
     timeout "$secs" "$@"
     return $?
-  fi
-  if command -v gtimeout >/dev/null 2>&1; then
+  elif command -v gtimeout >/dev/null 2>&1; then
     gtimeout "$secs" "$@"
     return $?
   fi
@@ -394,9 +399,9 @@ census_reset() { [[ -n "$CENSUS_DIR" ]] && rm -rf "$CENSUS_DIR" 2>/dev/null; CEN
 node_occupants() {
   local node="$1" out lanes=""
   if [[ $CENSUS_ON -eq 1 ]]; then
-    out="$(census_section "$node" "" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]' || true)"
+    out="$(census_section "$node" "" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
   else
-    out="$(docker_names "$node" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]' || true)"
+    out="$(docker_names "$node" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
   fi
   [[ -z "$out" ]] && { echo ""; return; }
   echo "$out" | grep -qE '^inkling2-tp4[|]'       && lanes="$lanes inkling2-tp4"
@@ -406,6 +411,10 @@ node_occupants() {
   echo "$out" | grep -qE '^glm53-tessera[|]' && lanes="$lanes glm53-tessera"
   echo "$out" | grep -qE '^(spark-ergo-r|ergo-lab-2143-r)[0-3][|]'  && lanes="$lanes ergo-vllm"
   echo "$out" | grep -qE '^spark-ds41f[|]' && lanes="$lanes dsv41-1214"
+  echo "$out" | grep -qE '^nemochonk-flash[|]' && lanes="$lanes nemochonk-flash"
+  echo "$out" | grep -qE '^glm54-vllm-tp4[|]' && lanes="$lanes glm54-vllm"
+  echo "$out" | grep -qE '^hy41-sglang[|]' && lanes="$lanes hy41-flash"
+  echo "$out" | grep -qE '^hy41-sglang-tp2[|]' && lanes="$lanes hy41-flash-tp2"
   # glm family stays mutually exclusive (an image string can match both arms).
   if   echo "$out" | grep -qE '^(gr8|glm53-4x-spark)[|]'; then
     lanes="$lanes glm53-gr8"
@@ -454,6 +463,32 @@ print("TEXT[%s] tok=%s" % (c.strip()[:40], u.get("completion_tokens","?")))
     bad "chat canary: $out"
     note_fail "canary" "the OpenAI endpoint answered but not with a completion: $out"
     NEXT_CMD="spark-lane down ${LANE:-ling32-tp4} && spark-lane up ${LANE:-ling32-tp4}   # clean restart, then re-verify"
+    return 1
+  fi
+  ok "chat canary: $out"
+  return 0
+}
+
+canary_mistral() {
+  local url="$1" model="$2" body out
+  body="$(curl -s -m 120 "$url/chat/completions" -H 'Content-Type: application/json' -d @- <<JSON
+{"model":"$model","messages":[{"role":"user","content":"Reply with the single word: ready"}],"max_tokens":64,"temperature":0,"reasoning_effort":"low"}
+JSON
+)"
+  out="$(printf '%s' "$body" | python3 -c '
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print("BADJSON"); raise SystemExit(3)
+if "choices" not in d: print("APIERR:"+str(d)[:160]); raise SystemExit(4)
+c=d["choices"][0]["message"].get("content") or d["choices"][0]["message"].get("reasoning_content") or ""
+u=d.get("usage",{})
+print("TEXT[%s] tok=%s" % (c.strip()[:40], u.get("completion_tokens","?")))
+' 2>&1)"
+  local rc=$?
+  if [[ $rc -ne 0 || "$out" == BADJSON* || "$out" == APIERR* ]]; then
+    bad "chat canary: $out"
+    note_fail "canary" "the OpenAI endpoint answered but not with a completion: $out"
+    NEXT_CMD="spark-lane down nemochonk-flash && spark-lane up nemochonk-flash   # clean restart, then re-verify"
     return 1
   fi
   ok "chat canary: $out"
@@ -535,7 +570,7 @@ census() {
   echo "  per-node containers (authoritative for occupancy):"
   local n o
   for n in spark1 spark2 spark3 spark4; do
-    o="$(docker_names "$n" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|sglang|glm53|^inkling2-tp4[|]|^ergo-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]' || true)"
+    o="$(docker_names "$n" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|sglang|glm53|^inkling2-tp4[|]|^ergo-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
     if [[ -z "$o" ]]; then printf '    %-8s %s(free)%s\n' "$n" "$D" "$N"
     else printf '    %-8s %s\n' "$n" "$(echo "$o" | paste -sd' ' -)"; fi
   done
@@ -564,8 +599,8 @@ lane_nodes() {
     glm53-tp3)       echo "spark1 spark3 spark4" ;;
     glm53-tp4|glm53-tp4-ablit|glm53-vince) echo "spark1 spark2 spark3 spark4" ;;
     glm53-tessera|glm53-gr8|kimi31-tessera) echo "spark1 spark2 spark3 spark4" ;;
-    inkling2-tp4|ergo-tp4|ergo-vllm|ling32-tp4|dsv41-1214) echo "spark1 spark2 spark3 spark4" ;;
-    glm53-tf2)       echo "spark3 spark4" ;;
+    inkling2-tp4|ergo-tp4|ergo-vllm|ling32-tp4|dsv41-1214|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "spark1 spark2 spark3 spark4" ;;
+    glm53-tf2|hy41-flash-tp2) echo "spark3 spark4" ;;
     *) return 1 ;;
   esac
 }
@@ -574,8 +609,8 @@ lane_nodes() {
 # can really run tp4 with imagination studio is Ernie. Or inkling small 2"). ERNIE+Studio co-tenancy was
 # verified 2026-11-26 (Ming-Image 0.2 on both nodes beside ernie55-tp4). Everything else is exclusive.
 lane_cotenants() { case "$1" in studio-12|studio-2) echo "inkling2-tp4" ;; *) echo "" ;; esac; }
-lane_endpoint() { case "$1" in comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ergo-vllm|ling32-tp4) echo "$GLM53_ENDPOINT" ;; kimi31-tessera) echo "$KIMI31_ENDPOINT" ;; ergo-tp4) echo "$ERGO_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
-lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ling32-tp4) echo "$GLM53_MODEL" ;; ergo-vllm) echo "ergo-1.1t" ;; kimi31-tessera) echo "$KIMI31_MODEL" ;; ergo-tp4) echo "$ERGO_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
+lane_endpoint() { case "$1" in comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ergo-vllm|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_ENDPOINT" ;; kimi31-tessera) echo "$KIMI31_ENDPOINT" ;; ergo-tp4) echo "$ERGO_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
+lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_MODEL" ;; ergo-vllm) echo "ergo-1.1t" ;; kimi31-tessera) echo "$KIMI31_MODEL" ;; ergo-tp4) echo "$ERGO_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
 
 # ── Lane inventory (single source of truth for the sparkDash lane panel) ─────
 # 2026-11-29 (the owner): ONE DeepSeek lane family, dsv41-pico / dsv41-pico-max -- ALL DeepSeek lanes RETIRED 2026-12-08 (Victor), registry entries removed (history: 2026-11-29 note below),
@@ -594,10 +629,11 @@ lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+
 # Standing configurations as of 2026-11-29: (1) TP4 GLM-5.3-Flash / other exclusive TP4 lanes (DeepSeek retired 2026-12-08);
 # (2) TP3 GLM + Imagination Studio on spark2 (glm53-tp3, spark1/3/4); (3) TP2 GLM + Studio (glm53-tf2, spark3+4;
 # spark2 + spark1 for Studio). The old "TP4 DeepSeek + ComfyUI co-tenant" config went with dsv41-tf4-ablit.
-ALL_LANE_IDS="comfy-engine dsv41-1214 glm53-tessera glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 ergo-tp4 ergo-vllm studio-12 studio-2"
+ALL_LANE_IDS="comfy-engine hy41-flash hy41-flash-tp2 glm54-vllm nemochonk-flash dsv41-1214 glm53-tessera glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 studio-12 studio-2"
 # RETIRED 2026-12-11 (Victor): weights removed. ling32-tp4 archived to spark-bench/archive/ling32-2026-12-11; kimi31-tessera and ernie55 weights gone.
-RETIRED_LANE_IDS="ling32-tp4 kimi31-tessera ernie55-tf4 ernie55-tp4"
-for _r in $RETIRED_LANE_IDS; do [[ "${2:-}" == "$_r" ]] && { echo "spark-lane: $_r is retired (2026-12-11); see spark-bench/archive" >&2; exit 2; }; done
+# RETIRED 2026-12-23 (Victor): ergo-tp4, ergo-vllm - weights and shards deleted, not archived.
+RETIRED_LANE_IDS="ling32-tp4 kimi31-tessera ernie55-tf4 ernie55-tp4 ergo-tp4 ergo-vllm"
+for _r in $RETIRED_LANE_IDS; do [[ "${2:-}" == "$_r" ]] && { echo "spark-lane: $_r is retired; see the RETIRED notes in spark-lane" >&2; exit 2; }; done
 
 # ── lane labels (display only; NOT identity) ─────────────────────────────────
 # The id stays the stable key every script and caller uses. The label answers the
@@ -614,14 +650,18 @@ lane_label() {
     glm53-tp4-ablit) echo "GLM-5.3-Flash · TensorFold TP4 · EXL3 4bpw ABLITERATED (ABLIT=1)";;
     glm53-vince)     echo "GLM-5.3-Flash · Vince v2.9 (QuattroSparks v9) on TensorFold TP4 · EXL3 4bpw · switched mesh · mode exact (bit-identical to Mia stock) (kit VINCE-TF4)";;
     glm53-tf2)       echo "GLM-5.3-Flash · TensorFold TP2 · EXL3 (2 nodes)";;
-    glm53-gr8)       echo "GLM-5.3 · gr8 v1.8.0-dspine2 (DSpine2 + refine() TG + E4M3 DSA idx + O(1) 128K+ PLD + 72.8K NGRAM + MTP=3 + R=48K + SSE keepalive + TC=106 + DISPRAM + glm53v) · exlr8 bit280 · TP4 · ctx 1M, 8 chats (EXCLUSIVE)";;
+    glm53-gr8)       echo "GLM-5.3 · gr8 v1.8.0-dspine2 (DSpine2 + refine() TG + E4M3 DSA idx + O(1) 128K+ PLD + 72.8K NGRAM + MTP=3 + R=48K + SSE keepalive + TC=106 + DISPRAM + glm53v) · exlr8 bit280 · TP4 · 1M pool / 256K ctx, 8 chats (EXCLUSIVE)";;
     kimi31-tessera)  echo "Kimi-K3.1-Pro (2.8T/104B) · Tessera NVMe offload (EP4 + RoCE ARX + 16x Decayed + MADV_NORMAL) · exlr8 k1p5 · FP8 KV · ctx 64K (EXCLUSIVE)";;
     inkling2-tp4)    echo "Inkling-2-Small · TensorFold-native TP4 · DSpark + vision · ctx 256k, 4 streams · co-tenants with Imagination Studio (host procs, swbiggart v0.3)";;
     ergo-tp4)        echo "Ergo-1.1T-EXL3 · TensorFold-native CUDA TP4/EP4 + Ergo-dspark (block-8) · Direct 200G RoCE · ctx 128k, 4 streams (EXCLUSIVE)";;
     ling32-tp4)      echo "Ling-3.2-flash NVFP4 (v12c-sparknet) · vLLM TP4 · FP32 KDA SSM + BF16 KV (1.49M pool, sparknet direct 1-hop, 1024-tok blocks) + MTP=2 + 200G TC=106 · SEQS=16, BATCH=4096 · ctx 262k native (EXCLUSIVE)";;
     glm53-tessera) echo "GLM-5.3 · Tessera p10 dual rail · 4 Sparks · 262K · 8 slots · Hermes :8888 (exclusive)";;
     ergo-vllm)     echo "Ergo 1.1T EXL3 · K7 ring · 9.5 GiB FP8 KV · 4 Sparks · 262K · Hermes :8888 (exclusive)";;
-    dsv41-1214)    echo "DeepSeek-V4.1-Flash-1214 · spark-ds41f vLLM 0.35 TP4-switched · native weights 8108c1f4 · ctx 1M, 32 seqs · 4 KiB kernel --unqualified-shape · Hermes :8888 (exclusive)";;
+    hy41-flash-tp2)  echo "Hy4.1-flash-NVFP4 (TP2 Co-Tenant) · SGLang TP2 (spark3+4) + GB10 ATS NVMe-mmap Engram + SM121 Split-K sparse MLA + DFly2.1 · 592K live BF16 KV · co-runs with studio-12 on spark1+2";;
+    hy41-flash)      echo "Hy4.1-flash-NVFP4 (Tencent/RadixArk) · SGLang TP4 + SM121 Split-K Triton sparse MLA + Full CG + DFly2.1 + Dual-Rail RoCE · 701K live BF16 KV (1M ctx), 32 seqs · Hermes :8888 (exclusive)";;
+    glm54-vllm)      echo "GLM-5.4-MXFP4-FP8 (RadixArk) · vLLM TP4 + SM120 sparse-bank + Full CG + DFlash2 k=3 + Dual-Rail RoCE + NVMe SSD KV offload · ctx 120K (+SSD), 8 seqs · Hermes :8888 (exclusive)";;
+    nemochonk-flash) echo "Mistral 5 Flash (NemoChonk 422B-A24B Pruned) · vLLM TP4 Turbo v4 (TTGAI dead-neuron pruned + NVFP4 + Humming MoE overlap + fused MTP d332 + 1-shot RoCE AR/AG + TC=106) · ctx 1M, 32 seqs · Hermes :8888 (exclusive)";;
+    dsv41-1214)    echo "DeepSeek-V4.1-Flash-1214 · spark-ds41f vLLM 0.35 TP4-switched · native weights 8108c1f4 · ctx 256K, 32 seqs · 4 KiB kernel --unqualified-shape · Hermes :8888 (exclusive)";;
     comfy-engine)    echo "ComfyUI · music/image/design/video · spark2 alone";;
     *)               echo "$1";;
   esac
@@ -1191,7 +1231,7 @@ glm53_up() {
 
   step "already up?" "is $GLM53_ENDPOINT already serving completions?"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]]; then
-    if canary "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
+    if canary_mistral "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
       if [[ -n "$DRY" ]]; then
         info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
       else
@@ -2579,8 +2619,14 @@ dsv41_1214_up() {
   fi
 
   dry_guard_done "$lane" && return 0
-  step "start" "bin/spark cluster start --unqualified-shape --apply on $DSV4114_HEAD (warm ~2-5 min, cold ~18 min)"
-  if ! timeout_run "${DSV4114_START_TIMEOUT:-2400}" dsv4114_ssh "cd $DSV4114_KIT && bin/spark --cluster-config $DSV4114_CFG cluster start --unqualified-shape --apply" > /tmp/dsv41-1214-start.$$.log 2>&1; then
+  # --replace: the recipe's `cluster stop` keeps the exited rank containers for inspection, and `start`
+  # refuses ("a stopped container spark-ds41f is left ... pass --replace") until they are removed — so
+  # without it, `up` after this lane's own `down` always failed (found 2026-12-16). --replace only
+  # removes STOPPED containers; the occupancy step above already refuses a running one.
+  # --change-shape is deliberately NOT passed: a committed sizing change must be started by hand once
+  # (`... cluster start --unqualified-shape --change-shape --replace --apply`), then `up` works again.
+  step "start" "bin/spark cluster start --unqualified-shape --replace --apply on $DSV4114_HEAD (warm ~2-5 min, cold ~18 min)"
+  if ! timeout_run "${DSV4114_START_TIMEOUT:-2400}" dsv4114_ssh "cd $DSV4114_KIT && bin/spark --cluster-config $DSV4114_CFG cluster start --unqualified-shape --replace --apply" > /tmp/dsv41-1214-start.$$.log 2>&1; then
     note_fail "start" "cluster start failed or timed out: $(grep -vE '^WARN' /tmp/dsv41-1214-start.$$.log | tail -2 | tr '\n' ' ' | cut -c1-200)"
     NEXT_CMD="ssh -l $DSV4114_USER spark3 'cd $DSV4114_KIT && bin/spark --cluster-config $DSV4114_CFG status'"
     result "$lane" "up" "$DSV41_ENDPOINT" "$DSV41_MODEL"; return 1
@@ -2601,7 +2647,9 @@ dsv41_1214_down() {
   STEPS=2; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
 
   step "stop" "bin/spark cluster stop --apply on $DSV4114_HEAD (all four ranks), bounded ${DSV4114_STOP_TIMEOUT:-300}s"
-  timeout_run "${DSV4114_STOP_TIMEOUT:-300}" dsv4114_ssh "cd $DSV4114_KIT && bin/spark --cluster-config $DSV4114_CFG cluster stop --apply" >/dev/null 2>&1 || warn "cluster stop returned non-zero — verifying anyway"
+  timeout_run "${DSV4114_STOP_TIMEOUT:-300}" dsv4114_ssh "cd $DSV4114_KIT && bin/spark --cluster-config $DSV4114_CFG cluster stop --apply" > /tmp/dsv41-1214-stop.$$.log 2>&1 \
+    || warn "cluster stop returned non-zero — verifying anyway: $(tail -2 /tmp/dsv41-1214-stop.$$.log | tr '\n' ' ' | cut -c1-200)"
+  rm -f /tmp/dsv41-1214-stop.$$.log
   ok "stop issued"
 
   step "verify torn down" "no running spark-ds41f container on $(lane_nodes "$lane")"
@@ -2617,6 +2665,369 @@ dsv41_1214_down() {
   ok "all required nodes released"
   result "$lane" "down" "-" "-"
   NEXT_CMD="nothing — nodes released. Weights (/var/tmp/models/hub) and image $DSV4114_IMAGE NOT deleted."
+  return 0
+}
+
+# ── Mistral 5 Flash (NemoChonk-Flash-422B-A24B-Preview) · TP4 Turbo (nemochonk-flash, added 2026-12-19) ──
+NEMOCHONK_RECIPE="/var/tmp/models/nemochonk-flash/recipe"
+NEMOCHONK_MODEL_DIR="/var/tmp/models/hf-mistral/NemoChonk-Flash-422B-A24B-MXFP4-MXFP8-1xB300"
+
+nemochonk_flash_up() {
+  local lane="nemochonk-flash"
+  STEPS=5; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "occupancy" "$(lane_nodes "$lane")"
+  local conflict; conflict="$(occupancy_conflict "$lane")"
+  if [[ -n "$conflict" ]]; then
+    note_fail "occupancy" "nodes already taken:$conflict"
+    NEXT_CMD="spark-lane rotate $lane   # parks the conflicting lanes, then brings this one up"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "all required nodes free"
+
+  step "preflight" "recipe & weights on spark3 ($NEMOCHONK_RECIPE)"
+  sshx spark3 "test -x $NEMOCHONK_RECIPE/start-fleet.sh && test -s $NEMOCHONK_RECIPE/fleet.env && test -s $NEMOCHONK_MODEL_DIR/params.json" >/dev/null 2>&1     || { note_fail "preflight" "recipe or weights missing on spark3"; NEXT_CMD="ssh spark3 'ls $NEMOCHONK_RECIPE $NEMOCHONK_MODEL_DIR'"; result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1; }
+  ok "recipe, fleet.env, and weights present"
+
+  step "already up?" "is $GLM53_ENDPOINT already serving completions?"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]] && canary "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
+    if [[ -n "$DRY" ]]; then
+      info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+    else
+      ok "already serving — no change made (and no restart)"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    fi
+  else
+    ok "not serving yet"
+  fi
+
+  dry_guard_done "$lane" && return 0
+  step "start" "$NEMOCHONK_RECIPE/start-fleet.sh on spark3 (4-node TP4 RoCE, ~10-22 min)"
+  if ! timeout_run "${NEMOCHONK_START_TIMEOUT:-2400}" sshx spark3 "cd $NEMOCHONK_RECIPE && ./start-fleet.sh" > /tmp/nemochonk-flash-start.$$.log 2>&1; then
+    note_fail "start" "start-fleet.sh failed or timed out: $(tail -3 /tmp/nemochonk-flash-start.$$.log | tr '\n' ' ' | cut -c1-200)"
+    NEXT_CMD="ssh spark3 'tail -n 60 ~/.cache/nemochonk-flash/logs/flash-r0-latest.log'"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  rm -f /tmp/nemochonk-flash-start.$$.log; ok "start-fleet.sh returned UP on :8888"
+
+  step "canary" "real chat completion on $GLM53_ENDPOINT"
+  if ! canary_mistral "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "canary" "chat completion failed"
+    NEXT_CMD="ssh spark3 'tail -n 60 ~/.cache/nemochonk-flash/logs/flash-r0-latest.log'"
+  fi
+  result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"
+  return $FAILED
+}
+
+nemochonk_flash_down() {
+  local lane="nemochonk-flash" n left=""
+  STEPS=2; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "stop" "$NEMOCHONK_RECIPE/stop-fleet.sh on spark3 (all four ranks), bounded ${NEMOCHONK_STOP_TIMEOUT:-300}s"
+  timeout_run "${NEMOCHONK_STOP_TIMEOUT:-300}" sshx spark3 "cd $NEMOCHONK_RECIPE && ./stop-fleet.sh" > /tmp/nemochonk-flash-stop.$$.log 2>&1     || warn "stop-fleet.sh returned non-zero — verifying anyway: $(tail -2 /tmp/nemochonk-flash-stop.$$.log | tr '\n' ' ' | cut -c1-200)"
+  rm -f /tmp/nemochonk-flash-stop.$$.log
+  ok "stop issued"
+
+  step "verify torn down" "no running nemochonk-flash container on $(lane_nodes "$lane")"
+  sleep 2
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "docker ps --format '{{.Names}}' | grep -q '^nemochonk-flash\$'" >/dev/null 2>&1 && left="$left $n"
+  done
+  if [[ -n "$left" ]]; then
+    note_fail "torn-down" "nemochonk-flash still running on:$left"
+    NEXT_CMD="for h in $left; do ssh \$h 'docker rm -f nemochonk-flash'; done"
+    result "$lane" "down" "-" "-"; return 1
+  fi
+  ok "all required nodes released"
+  result "$lane" "down" "-" "-"
+  NEXT_CMD="nothing — nodes released."
+  return 0
+}
+
+# ── Hy4.1-flash-NVFP4 · SGLang TP4 + SM121 Split-K sparse MLA + DFly2.1 (hy41-flash, added 2026-12-23) ──
+HY41_RECIPE="/var/tmp/models/hy41-sglang"
+HY41_MODEL_DIR="/var/tmp/models/Hy4.1-flash-NVFP4"
+HY41_PATCHES_DIR="/var/tmp/models/hy41-sglang/patches"
+
+http_models_ok() { curl -sf -m 5 "$1/models" 2>/dev/null | grep -q "$2"; }
+
+hy41_flash_up() {
+  local lane="hy41-flash"
+  STEPS=5; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "occupancy" "$(lane_nodes "$lane")"
+  local conflict; conflict="$(occupancy_conflict "$lane")"
+  if [[ -n "$conflict" ]]; then
+    note_fail "occupancy" "blocked by$conflict"
+    NEXT_CMD="spark-lane down $(echo "$conflict" | awk '{print $1}') && spark-lane up $lane"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "all required nodes free"
+
+  step "preflight" "weights, patches, and launch-node.sh on spark3 NFS"
+  if ! sshx spark3 "test -x $HY41_RECIPE/launch-node.sh && test -s $HY41_MODEL_DIR/config.json && test -s $HY41_PATCHES_DIR/flash_mla_sm121_sparse.py" >/dev/null 2>&1; then
+    note_fail "preflight" "missing $HY41_RECIPE/launch-node.sh, weights, or SM121 patches on spark3"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "NFS recipe, weights, and SM121 patches present"
+
+  step "already up?" "$GLM53_ENDPOINT"
+  if http_models_ok "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    ok "already serving $GLM53_MODEL on $GLM53_ENDPOINT"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 0
+  fi
+  ok "not serving yet"
+
+  dry_guard_done "$lane" && return 0
+  step "start" "launching hy41-sglang TP4 (spark3=r0, spark1=r1, spark2=r2, spark4=r3; ~6-8 min)"
+  sshx spark3 "$HY41_RECIPE/launch-node.sh 0" >/dev/null 2>&1 &
+  sshx spark1 "$HY41_RECIPE/launch-node.sh 1" >/dev/null 2>&1 &
+  sshx spark2 "$HY41_RECIPE/launch-node.sh 2" >/dev/null 2>&1 &
+  sshx spark4 "$HY41_RECIPE/launch-node.sh 3" >/dev/null 2>&1 &
+  wait
+
+  local deadline=$(( $(date +%s) + ${HY41_START_TIMEOUT:-900} ))
+  while (( $(date +%s) < deadline )); do
+    if http_models_ok "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+      ok "hy41-flash returned HTTP 200 on :8888"
+      break
+    fi
+    local st; st="$(sshx spark3 "docker ps -a --filter name=hy41-sglang --format '{{.Status}}'" 2>/dev/null || true)"
+    if [[ "$st" == Exited* ]]; then
+      note_fail "start" "hy41-sglang exited on spark3 ($st)"
+      NEXT_CMD="ssh spark3 'docker logs --tail 60 hy41-sglang'"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+    fi
+    sleep 10
+  done
+  if ! http_models_ok "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "start" "timed out waiting for hy41-flash on $GLM53_ENDPOINT"
+    NEXT_CMD="ssh spark3 'docker logs --tail 60 hy41-sglang'"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+
+  step "canary" "real chat completion on $GLM53_ENDPOINT"
+  if ! canary_mistral "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "canary" "chat completion failed"
+    NEXT_CMD="ssh spark3 'docker logs --tail 60 hy41-sglang'"
+  fi
+  result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"
+  return $FAILED
+}
+
+hy41_flash_down() {
+  local lane="hy41-flash" n left=""
+  STEPS=2; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "stop" "stopping hy41-sglang on all four Sparks (weights preserved)"
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "docker rm -f hy41-sglang >/dev/null 2>&1 || true" &
+  done
+  wait
+  ok "stop issued"
+
+  step "verify torn down" "no running hy41-sglang container on $(lane_nodes "$lane")"
+  sleep 2
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "docker ps --format '{{.Names}}' | grep -q '^hy41-sglang$'" >/dev/null 2>&1 && left="$left $n"
+  done
+  if [[ -n "$left" ]]; then
+    note_fail "torn-down" "hy41-sglang still running on:$left"
+    NEXT_CMD="for h in $left; do ssh \$h 'docker rm -f hy41-sglang'; done"
+    result "$lane" "down" "-" "-"; return 1
+  fi
+  ok "all required nodes released"
+  result "$lane" "down" "-" "-"
+  NEXT_CMD="nothing — nodes released."
+  return 0
+}
+
+hy41_flash_tp2_up() {
+  local lane="hy41-flash-tp2"
+  STEPS=5; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "occupancy" "$(lane_nodes "$lane")"
+  local conflict; conflict="$(occupancy_conflict "$lane")"
+  if [[ -n "$conflict" ]]; then
+    note_fail "occupancy" "blocked by$conflict"
+    NEXT_CMD="spark-lane down $(echo "$conflict" | awk '{print $1}') && spark-lane up $lane"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "spark3 + spark4 free (spark1 + spark2 available for studio-12)"
+
+  step "preflight" "weights, ATS mmap patches, and launch-tp2.sh on spark3 NFS"
+  if ! sshx spark3 "test -x $HY41_RECIPE/launch-tp2.sh && test -s $HY41_MODEL_DIR/config.json && test -s $HY41_PATCHES_DIR/engram_ats_mmap.py" >/dev/null 2>&1; then
+    note_fail "preflight" "missing $HY41_RECIPE/launch-tp2.sh, weights, or ATS mmap patches on spark3"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "NFS recipe, weights, and ATS mmap patches present"
+
+  step "already up?" "$GLM53_ENDPOINT"
+  if http_models_ok "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    ok "already serving $GLM53_MODEL on $GLM53_ENDPOINT"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 0
+  fi
+  ok "not serving yet"
+
+  dry_guard_done "$lane" && return 0
+  step "start" "launching hy41-sglang-tp2 (spark3=r0, spark4=r1; ~5-6 min)"
+  sshx spark3 "$HY41_RECIPE/launch-tp2.sh 0" >/dev/null 2>&1 &
+  sshx spark4 "$HY41_RECIPE/launch-tp2.sh 1" >/dev/null 2>&1 &
+  wait
+
+  local deadline=$(( $(date +%s) + ${HY41_START_TIMEOUT:-900} ))
+  while (( $(date +%s) < deadline )); do
+    if http_models_ok "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+      ok "hy41-flash-tp2 returned HTTP 200 on :8888"
+      break
+    fi
+    local st; st="$(sshx spark3 "docker ps -a --filter name=hy41-sglang-tp2 --format '{{.Status}}'" 2>/dev/null || true)"
+    if [[ "$st" == Exited* ]]; then
+      note_fail "start" "hy41-sglang-tp2 exited on spark3 ($st)"
+      NEXT_CMD="ssh spark3 'docker logs --tail 60 hy41-sglang-tp2'"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+    fi
+    sleep 10
+  done
+  if ! http_models_ok "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "start" "timed out waiting for hy41-flash-tp2 on $GLM53_ENDPOINT"
+    NEXT_CMD="ssh spark3 'docker logs --tail 60 hy41-sglang-tp2'"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+
+  step "canary" "real chat completion on $GLM53_ENDPOINT"
+  if ! canary_mistral "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "canary" "chat completion failed"
+    NEXT_CMD="ssh spark3 'docker logs --tail 60 hy41-sglang-tp2'"
+  fi
+  result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"
+  return $FAILED
+}
+
+hy41_flash_tp2_down() {
+  local lane="hy41-flash-tp2" n left=""
+  STEPS=2; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "stop" "stopping hy41-sglang-tp2 on spark3 + spark4 (weights preserved)"
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "docker rm -f hy41-sglang-tp2 >/dev/null 2>&1 || true" &
+  done
+  wait
+  ok "stop issued"
+
+  step "verify torn down" "no running hy41-sglang-tp2 container on $(lane_nodes "$lane")"
+  sleep 2
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "docker ps --format '{{.Names}}' | grep -q '^hy41-sglang-tp2$'" >/dev/null 2>&1 && left="$left $n"
+  done
+  if [[ -n "$left" ]]; then
+    note_fail "torn-down" "hy41-sglang-tp2 still running on:$left"
+    NEXT_CMD="for h in $left; do ssh \$h 'docker rm -f hy41-sglang-tp2'; done"
+    result "$lane" "down" "-" "-"; return 1
+  fi
+  ok "spark3 + spark4 released"
+  result "$lane" "down" "-" "-"
+  NEXT_CMD="nothing — nodes released."
+  return 0
+}
+
+# ── GLM-5.4-MXFP4-FP8 · vLLM TP4 + SM120 + DFlash2 k=3 + NVMe SSD KV (glm54-vllm, added 2026-12-23) ──
+GLM54_RECIPE="/var/tmp/models/glm54-vllm/recipe"
+GLM54_MODEL_DIR="/var/tmp/models/GLM-5.4-MXFP4-FP8"
+GLM54_DRAFTER_DIR="/var/tmp/models/GLM-5.4-DFlash2"
+GLM54_PATCHES_DIR="/var/tmp/models/glm54-vllm-patches"
+
+glm54_vllm_up() {
+  local lane="glm54-vllm"
+  STEPS=5; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "occupancy" "$(lane_nodes "$lane")"
+  local conflict; conflict="$(occupancy_conflict "$lane")"
+  if [[ -n "$conflict" ]]; then
+    note_fail "occupancy" "nodes already taken:$conflict"
+    NEXT_CMD="spark-lane rotate $lane   # parks the conflicting lanes, then brings this one up"
+    result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+  fi
+  ok "all required nodes free"
+
+  step "preflight" "recipe, patches, weights, and DFlash2 drafter on spark3 NFS"
+  sshx spark3 "test -x $GLM54_RECIPE/launch-node.sh && test -s $GLM54_MODEL_DIR/config.json && test -s $GLM54_DRAFTER_DIR/config.json && test -s $GLM54_PATCHES_DIR/posix_fs_worker.py && test -s $GLM54_PATCHES_DIR/flashinfer_mla_sparse_sm120.py" >/dev/null 2>&1 \
+    || { note_fail "preflight" "recipe, patches, or weights missing on spark3 NFS"; NEXT_CMD="ssh spark3 'ls $GLM54_RECIPE $GLM54_PATCHES_DIR $GLM54_MODEL_DIR'"; result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1; }
+  ok "recipe, patches, weights, and DFlash2 drafter present"
+
+  step "already up?" "is $GLM53_ENDPOINT already serving completions?"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "$GLM53_ENDPOINT/models" 2>/dev/null)" == "200" ]] && canary "$GLM53_ENDPOINT" "$GLM53_MODEL" >/dev/null 2>&1; then
+    if [[ -n "$DRY" ]]; then
+      info "endpoint already answers (a lane is serving) — continuing with this lane's guards"
+    else
+      ok "already serving — no change made (and no restart)"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL" "(already up, unchanged)"; NEXT_CMD="nothing"; return 0
+    fi
+  else
+    ok "not serving yet"
+  fi
+
+  dry_guard_done "$lane" && return 0
+  step "start" "4-node vLLM TP4 (O_DIRECT NFS load + Full CG + DFlash2 k=3 + NVMe SSD KV, ~12-14 min)"
+  sshx spark3 "$GLM54_RECIPE/launch-node.sh 0" >/dev/null 2>&1 &
+  sshx spark1 "$GLM54_RECIPE/launch-node.sh 1" >/dev/null 2>&1 &
+  sshx spark2 "$GLM54_RECIPE/launch-node.sh 2" >/dev/null 2>&1 &
+  sshx spark4 "$GLM54_RECIPE/launch-node.sh 3" >/dev/null 2>&1 &
+  wait
+  local i code st
+  for i in $(seq 1 90); do
+    sleep 15
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 -H "Authorization: Bearer EMPTY" "$GLM53_ENDPOINT/models" 2>/dev/null || echo 000)"
+    if [[ "$code" == "200" ]]; then
+      ok "glm54-vllm returned HTTP 200 on :8888"
+      break
+    fi
+    st="$(sshx spark3 "docker ps -a --filter name=glm54-vllm-tp4 --format '{{.Status}}'" 2>/dev/null || true)"
+    if echo "$st" | grep -qi "Exited"; then
+      note_fail "start" "glm54-vllm-tp4 exited on spark3 ($st)"
+      NEXT_CMD="ssh spark3 'docker logs --tail 60 glm54-vllm-tp4'"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+    fi
+    if [[ "$i" -eq 90 ]]; then
+      note_fail "start" "timed out waiting for HTTP 200 on :8888"
+      NEXT_CMD="ssh spark3 'docker logs --tail 60 glm54-vllm-tp4'"
+      result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"; return 1
+    fi
+  done
+
+  step "canary" "real chat completion on $GLM53_ENDPOINT"
+  if ! canary "$GLM53_ENDPOINT" "$GLM53_MODEL"; then
+    note_fail "canary" "chat completion failed"
+    NEXT_CMD="ssh spark3 'docker logs --tail 60 glm54-vllm-tp4'"
+  fi
+  result "$lane" "up" "$GLM53_ENDPOINT" "$GLM53_MODEL"
+  return $FAILED
+}
+
+glm54_vllm_down() {
+  local lane="glm54-vllm" n left=""
+  STEPS=2; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
+
+  step "stop" "stopping glm54-vllm-tp4 on all four Sparks (weights & SSD KV cache preserved)"
+  for n in spark3 spark1 spark2 spark4; do
+    sshx "$n" "docker rm -f glm54-vllm-tp4 >/dev/null 2>&1 || true" &
+  done
+  wait
+  ok "stop issued"
+
+  step "verify torn down" "no running glm54-vllm-tp4 container on $(lane_nodes "$lane")"
+  sleep 2
+  for n in $(lane_nodes "$lane"); do
+    sshx "$n" "docker ps --format '{{.Names}}' | grep -q '^glm54-vllm-tp4$'" >/dev/null 2>&1 && left="$left $n"
+  done
+  if [[ -n "$left" ]]; then
+    note_fail "torn-down" "glm54-vllm-tp4 still running on:$left"
+    NEXT_CMD="for h in $left; do ssh \$h 'docker rm -f glm54-vllm-tp4'; done"
+    result "$lane" "down" "-" "-"; return 1
+  fi
+  ok "all required nodes released"
+  result "$lane" "down" "-" "-"
+  NEXT_CMD="nothing — nodes released."
   return 0
 }
 
@@ -2685,6 +3096,7 @@ print(" ".join(k if v in files else k.upper()+"-MISSING" for k,v in want.items()
   # budget returns content=None on it. Use the enable_thinking:false variant for real proof.
   case "$lane" in
     glm53-gr8) canary_gr8 "$ep" "$model" ;;
+    nemochonk-flash) canary_mistral "$ep" "$model" ;;
     kimi31-tessera) ok "models endpoint verified for $model (skipping slow cold canary)" ;;
     glm53-tf2|glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|inkling2-tp4|ergo-tp4|ergo-vllm|ling32-tp4) canary_tf2 "$ep" "$model" ;;
     *)                             canary "$ep" "$model" ;;
@@ -2710,6 +3122,10 @@ lanes:
   inkling2-tp4      spark1-4      Inkling-2-Small TensorFold TP4 (host procs, EXCLUSIVE) -> :8888, name GLM-5.3-Flash-EXL3, ctx 256k
   ergo-tp4          spark1-4      Ergo-1.1T-EXL3 + Ergo-dspark TensorFold TP4/EP4 (host procs, EXCLUSIVE) -> :8888, name Ergo-1.1T-EXL3, ctx 128k
   ergo-vllm         spark1-4      Ergo EXL3 DSpark K7 ring · 9.5 GiB · ergo-1.1t + GLM-5.3-Flash-EXL3 at tailnet :8888
+  hy41-flash-tp2    spark3-4      Hy4.1-flash-NVFP4 · SGLang TP2 + GB10 ATS NVMe-mmap Engram + DFly2.1 · 592K KV · co-runs with studio-12 (spark1-2)
+  hy41-flash        spark1-4      Hy4.1-flash-NVFP4 · SGLang TP4 + SM121 Split-K sparse MLA + DFly2.1 · 701K live KV (1M ctx) · GLM-5.3-Flash-EXL3 at tailnet :8888
+  glm54-vllm        spark1-4      GLM-5.4-MXFP4-FP8 · vLLM TP4 + Full CG + DFlash2 k=3 + NVMe SSD KV · 120K ctx (+SSD) · GLM-5.3-Flash-EXL3 at tailnet :8888
+  nemochonk-flash   spark1-4      Mistral 5 Flash (NemoChonk 422B-A24B) · vLLM TP4 Turbo · 256K ctx · GLM-5.3-Flash-EXL3 at tailnet :8888
   dsv41-1214        spark1-4      DeepSeek-V4.1-Flash-1214 · spark-ds41f TP4-switched native · 1M ctx · GLM-5.3-Flash-EXL3 at tailnet :8888
   glm53-tessera     spark1-4      GLM-5.3 Tessera p10 dual · GLM-5.3-Flash-EXL3 at tailnet :8888
   comfy-engine      spark2        ComfyUI music/image/design/video -> $COMFY_URL
@@ -2731,13 +3147,100 @@ The GLM lane serves a distinct identity: $GLM53_ENDPOINT / $GLM53_MODEL
 USAGE
 }
 
+
+# Sync Hermes context_length_cache.yaml across main + all profiles whenever a :8888 lane comes up.
+# Only nemochonk-flash gets 1M (1048576); every other :8888 lane gets 256K (262144).
+sync_hermes_context() {
+  local lane="$1" ctx=""
+  case "$lane" in
+    comfy-engine|studio-12|studio-2) return 0 ;;
+    nemochonk-flash) ctx=1048576 ;;
+    hy41-flash|hy41-flash-tp2) ctx=1048576 ;;
+    glm54-vllm) ctx=122880 ;;
+    *) ctx=262144 ;;
+  esac
+  /usr/bin/python3 - "$ctx" << 'PYEOF'
+import pathlib, sys, re, tempfile, os
+ctx = int(sys.argv[1])
+key = "GLM-5.3-Flash-EXL3@http://100.99.120.29:8888/v1"
+homes = [pathlib.Path("/Users/agent/.hermes")] + sorted(pathlib.Path("/Users/agent/.hermes/profiles").glob("*"))
+updated = 0
+for h in homes:
+    if not h.is_dir():
+        continue
+    f = h / "context_length_cache.yaml"
+    if f.exists():
+        text = f.read_text(encoding="utf-8")
+        pat = re.compile(r"^([ \t]*" + re.escape(key) + r":[ \t]*)[0-9]+([ \t]*)$", re.M)
+        if pat.search(text):
+            new_text = pat.sub(rf"\g<1>{ctx}\g<2>", text)
+        elif "context_lengths:" in text:
+            new_text = text.rstrip("\n") + f"\n  {key}: {ctx}\n"
+        else:
+            new_text = f"context_lengths:\n  {key}: {ctx}\n"
+    else:
+        new_text = f"context_lengths:\n  {key}: {ctx}\n"
+    fd, tmp = tempfile.mkstemp(dir=str(h), prefix=".ctx_cache_", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as out:
+            out.write(new_text)
+        os.replace(tmp, f)
+        updated += 1
+    except Exception:
+        try: os.unlink(tmp)
+        except OSError: pass
+print(f"        OK   Hermes context_length synced to {ctx:,} across {updated} homes")
+PYEOF
+  # Also sync Alma spark3-local provider (live max_model_len fetch + custom/openai-chat + vision/reasoning)
+  /usr/bin/python3 - "$ctx" << 'ALMAEOF'
+import json, sys, urllib.request
+fallback_ctx = int(sys.argv[1])
+base = "http://127.0.0.1:23001"
+try:
+    # 1. Trigger live /models/fetch so patched alma-server reads max_model_len from Spark3
+    try:
+        req_f = urllib.request.Request(f"{base}/api/providers/spark3-local/models/fetch", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        urllib.request.urlopen(req_f, timeout=10).read()
+    except Exception:
+        pass
+    # 2. Enforce type=custom, apiFormat=openai-chat (live reasoning stream), vision=true, reasoning=true, and contextWindow
+    provs = json.loads(urllib.request.urlopen(f"{base}/api/providers", timeout=5).read())
+    p = next((x for x in provs if x.get("id") == "spark3-local"), None)
+    if p:
+        ams = p.get("availableModels") or []
+        final_ctx = fallback_ctx
+        for m in ams:
+            caps = m.get("capabilities") or {}
+            caps["streaming"] = True
+            caps["functionCalling"] = True
+            caps["reasoning"] = True
+            caps["vision"] = True
+            if not caps.get("contextWindow") or caps.get("contextWindow") < 16384:
+                caps["contextWindow"] = fallback_ctx
+            final_ctx = caps["contextWindow"]
+            m["capabilities"] = caps
+        patch = {
+            "type": "custom",
+            "apiFormat": "openai-chat",
+            "isResponseAPI": False,
+            "availableModels": ams,
+        }
+        req_u = urllib.request.Request(f"{base}/api/providers/spark3-local", data=json.dumps(patch).encode(), headers={"Content-Type": "application/json"}, method="PUT")
+        urllib.request.urlopen(req_u, timeout=5).read()
+        print(f"        OK   Alma spark3-local synced (ctx={final_ctx:,}, apiFormat=openai-chat, vision=true, reasoning=true)")
+except Exception as e:
+    print(f"        WARN Alma spark3-local sync skipped: {e}")
+ALMAEOF
+}
+
 ACT="${1:-status}"
 LANE="${2:-}"
 
 case "$LANE" in
   ergo-vllm|glm53-tessera)
     case "$ACT" in
-      up|down|check|verify) exec /usr/bin/python3 -B "$HOME/recipe-db/spark-bench/ops/verified-tp4.py" "$ACT" "$LANE" ;;
+      up) /usr/bin/python3 -B "$HOME/recipe-db/spark-bench/ops/verified-tp4.py" up "$LANE" && sync_hermes_context "$LANE"; exit $? ;;
+      down|check|verify) exec /usr/bin/python3 -B "$HOME/recipe-db/spark-bench/ops/verified-tp4.py" "$ACT" "$LANE" ;;
       rotate) echo "Pull down the current lane first, then Put up $LANE"; exit 2 ;;
     esac ;;
 esac
@@ -2761,11 +3264,12 @@ case "$ACT" in
   up)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; glm53-tf2) glm53_tf2_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_up ;; hy41-flash) hy41_flash_up ;; hy41-flash-tp2) hy41_flash_tp2_up ;; glm54-vllm) glm54_vllm_up ;; nemochonk-flash) nemochonk_flash_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; glm53-tf2) glm53_tf2_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac
+    _up_rc=$?; [[ $_up_rc -eq 0 ]] && sync_hermes_context "$LANE"; exit $_up_rc ;;
   down)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_down ;; dsv41-1214) dsv41_1214_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-vince) glm53_vince_down ;; glm53-gr8) glm53_gr8_down ;; kimi31-tessera) kimi31_tessera_down ;; inkling2-tp4) inkling2_tp4_down ;; ergo-tp4) ergo_tp4_down ;; ling32-tp4) ling32_tp4_down ;; glm53-tf2) glm53_tf2_down ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_down ;; hy41-flash) hy41_flash_down ;; hy41-flash-tp2) hy41_flash_tp2_down ;; glm54-vllm) glm54_vllm_down ;; nemochonk-flash) nemochonk_flash_down ;; dsv41-1214) dsv41_1214_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-vince) glm53_vince_down ;; glm53-gr8) glm53_gr8_down ;; kimi31-tessera) kimi31_tessera_down ;; inkling2-tp4) inkling2_tp4_down ;; ergo-tp4) ergo_tp4_down ;; ling32-tp4) ling32_tp4_down ;; glm53-tf2) glm53_tf2_down ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   verify)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -2780,7 +3284,7 @@ case "$ACT" in
     bn=""; bo=""; busy=""
     for bn in $(lane_nodes "$LANE"); do bo="$(node_occupants "$bn")"; [[ -n "$bo" ]] && busy="$busy $bn($bo)"; done
     [[ -n "$busy" ]] && info "busy right now:$busy — 'up' would refuse on those nodes; the guards below still run"
-    case "$LANE" in comfy-engine) comfy_engine_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; glm53-tf2) glm53_tf2_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_up ;; hy41-flash) hy41_flash_up ;; hy41-flash-tp2) hy41_flash_tp2_up ;; glm54-vllm) glm54_vllm_up ;; nemochonk-flash) nemochonk_flash_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; glm53-tf2) glm53_tf2_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   rotate)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -2796,7 +3300,7 @@ case "$ACT" in
       o="$(node_occupants "$n")"
       [[ -n "$o" ]] && occ_list="$occ_list $o"
     done
-    for other in comfy-engine dsv41-1214 glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 ergo-tp4 ergo-vllm; do
+    for other in comfy-engine hy41-flash hy41-flash-tp2 glm54-vllm nemochonk-flash dsv41-1214 glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 ergo-tp4 ergo-vllm; do
       [[ "$other" == "$LANE" ]] && continue
       [[ "$LANE" == "studio-12" || "$LANE" == "studio-2" ]] && continue   # studio-12 parks nothing but LLM lanes on spark1 (see occupancy)
       case " $occ_list " in *" $other "*) echo "${Y}parks $other${N}"; "${0:-$HERE/spark-lane}" down "$other" || true ;; esac
@@ -2812,6 +3316,10 @@ case "$ACT" in
       ling32-tp4) echo "${B}ling32-tp4 head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} vllm_ling32flash 2>&1"; exit 0 ;;
       glm53-tessera) sshx spark3 "tail -40 ~/.local/share/spark-lane/verified-v1/p10.log"; exit 0 ;;
       ergo-vllm) echo "${B}ergo-vllm head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} spark-ergo-r0 2>&1"; exit 0 ;;
+      hy41-flash-tp2) echo "${B}hy41-flash-tp2 head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} hy41-sglang-tp2 2>&1"; exit 0 ;;
+      hy41-flash) echo "${B}hy41-flash head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} hy41-sglang 2>&1"; exit 0 ;;
+      glm54-vllm) echo "${B}glm54-vllm head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} glm54-vllm-tp4 2>&1"; exit 0 ;;
+      nemochonk-flash) echo "${B}nemochonk-flash head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "tail -n ${TAIL:-40} ~/.cache/nemochonk-flash/logs/flash-r0-latest.log 2>&1"; exit 0 ;;
       dsv41-1214) echo "${B}dsv41-1214 head log on spark3${N} (tail ${TAIL:-40})"; ssh $SSH_OPTS -l "$DSV4114_USER" spark3 "docker logs --tail ${TAIL:-40} spark-ds41f 2>&1"; exit 0 ;;
       glm53-tf2) kit="$GLM53_TF2_KIT"; host="$GLM53_TF2_HEAD" ;;
       *) echo "usage: spark-lane logs <glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2>" >&2; exit 2 ;;
