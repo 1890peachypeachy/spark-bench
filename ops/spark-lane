@@ -611,7 +611,7 @@ lane_nodes() {
 # can really run tp4 with imagination studio is Ernie. Or inkling small 2"). ERNIE+Studio co-tenancy was
 # verified 2026-11-26 (Ming-Image 0.2 on both nodes beside ernie55-tp4). Everything else is exclusive.
 lane_cotenants() { case "$1" in studio-12|studio-2) echo "inkling2-tp4" ;; *) echo "" ;; esac; }
-lane_endpoint() { case "$1" in ling33-tp4) echo "http://127.0.0.1:8899/v1" ;; comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ergo-vllm|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_ENDPOINT" ;; kimi31-tessera) echo "$KIMI31_ENDPOINT" ;; ergo-tp4) echo "$ERGO_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
+lane_endpoint() { case "$1" in ling33-tp4) echo "$GLM53_ENDPOINT" ;; comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ergo-vllm|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_ENDPOINT" ;; kimi31-tessera) echo "$KIMI31_ENDPOINT" ;; ergo-tp4) echo "$ERGO_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
 lane_model_id() { case "$1" in ling33-tp4) echo "Ling-3.3-flash" ;; comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_MODEL" ;; ergo-vllm) echo "ergo-1.1t" ;; kimi31-tessera) echo "$KIMI31_MODEL" ;; ergo-tp4) echo "$ERGO_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
 
 # ── Lane inventory (single source of truth for the sparkDash lane panel) ─────
@@ -661,7 +661,7 @@ lane_label() {
     ergo-vllm)     echo "Ergo 1.1T EXL3 · K7 ring · 9.5 GiB FP8 KV · 4 Sparks · 262K · Hermes :8888 (exclusive)";;
     hy41-flash-tp2)  echo "Hy4.1-flash-NVFP4 (TP2 Co-Tenant) · SGLang TP2 (spark3+4) + GB10 ATS NVMe-mmap Engram + SM121 Split-K sparse MLA + DFly2.1 · 592K live BF16 KV · co-runs with studio-12 on spark1+2";;
     hy41-flash)      echo "Hy4.1-flash-NVFP4 (Tencent/RadixArk) · SGLang TP4 + SM121 Split-K Triton sparse MLA + Full CG + DFly2.1 + Dual-Rail RoCE · 701K live BF16 KV (1M ctx), 32 seqs · Hermes :8888 (exclusive)";;
-    ling33-tp4) echo "Ling 3.3 Flash NVFP4 TP4 262K B12x Humming, Spark3 loopback 8899" ;;
+    ling33-tp4) echo "Ling 3.3 Flash NVFP4 TP4 262K B12x Humming, Spark3 Tailscale 8888" ;;
     glm54-vllm)      echo "GLM-5.4-MXFP4-FP8 (RadixArk) · vLLM TP4 + SM120 sparse-bank + Full CG + DFlash2 k=3 + Dual-Rail RoCE + NVMe SSD KV offload · ctx 120K (+SSD), 8 seqs · Hermes :8888 (exclusive)";;
     nemochonk-flash) echo "Mistral 5 Flash (NemoChonk 422B-A24B Pruned) · vLLM TP4 Turbo v4 (TTGAI dead-neuron pruned + NVFP4 + Humming MoE overlap + fused MTP d332 + 1-shot RoCE AR/AG + TC=106) · ctx 1M, 32 seqs · Hermes :8888 (exclusive)";;
     dsv41-1214)    echo "DeepSeek-V4.1-Flash-1214 · spark-ds41f vLLM 0.35 TP4-switched · native weights 8108c1f4 · ctx 256K, 32 seqs · 4 KiB kernel --unqualified-shape · Hermes :8888 (exclusive)";;
@@ -3129,7 +3129,7 @@ lanes:
   ergo-vllm         spark1-4      Ergo EXL3 DSpark K7 ring · 9.5 GiB · ergo-1.1t + GLM-5.3-Flash-EXL3 at tailnet :8888
   hy41-flash-tp2    spark3-4      Hy4.1-flash-NVFP4 · SGLang TP2 + GB10 ATS NVMe-mmap Engram + DFly2.1 · 592K KV · co-runs with studio-12 (spark1-2)
   hy41-flash        spark1-4      Hy4.1-flash-NVFP4 · SGLang TP4 + SM121 Split-K sparse MLA + DFly2.1 · 701K live KV (1M ctx) · GLM-5.3-Flash-EXL3 at tailnet :8888
-  ling33-tp4        spark1-4      Ling 3.3 Flash loopback 8899
+  ling33-tp4        spark1-4      Ling 3.3 Flash Tailscale 8888
   glm54-vllm        spark1-4      GLM-5.4-MXFP4-FP8 · vLLM TP4 + Full CG + DFlash2 k=3 + NVMe SSD KV · 120K ctx (+SSD) · GLM-5.3-Flash-EXL3 at tailnet :8888
   nemochonk-flash   spark1-4      Mistral 5 Flash (NemoChonk 422B-A24B) · vLLM TP4 Turbo · 256K ctx · GLM-5.3-Flash-EXL3 at tailnet :8888
   dsv41-1214        spark1-4      DeepSeek-V4.1-Flash-1214 · spark-ds41f TP4-switched native · 1M ctx · GLM-5.3-Flash-EXL3 at tailnet :8888

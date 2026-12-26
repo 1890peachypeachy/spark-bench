@@ -5,10 +5,12 @@ nodes=(spark3 spark1 spark2 spark4)
 remote(){ ssh -o BatchMode=yes -o ConnectTimeout=6 "$@"; }
 case "$1" in
 down)
+ remote spark3 "systemctl --user stop ling33-alias.service"
  for n in "${nodes[@]}"; do
   remote "$n" 'if docker ps -aq --filter name=^/ling33-tp4$ --filter label=lane=ling33-tp4 | grep -q .; then docker logs ling33-tp4 > ~/ling33-$(date +%s).log 2>&1; docker stop -t 8 ling33-tp4 && docker rename ling33-tp4 ling33-stopped-$(date +%s); fi; test -z "$(docker ps -q --filter name=ling33-tp4)"'
  done;;
 verify)
+ curl -fsS --max-time 6 http://100.99.120.29:8888/v1/models | grep -q Ling-3.3-flash
  remote spark3 'curl -fsS localhost:8899/v1/models|grep -q Ling-3.3-flash && curl -fsS --max-time 90 localhost:8899/v1/chat/completions -H "Content-Type: application/json" -d '\''{"model":"Ling-3.3-flash","messages":[{"role":"user","content":"Reply only with OK"}],"chat_template_kwargs":{"enable_thinking":false},"max_tokens":16}'\'' | python3 -c "import json,sys; x=json.load(sys.stdin); print(x[\"choices\"][0][\"message\"][\"content\"]); assert \"OK\" in x[\"choices\"][0][\"message\"][\"content\"]"';;
 up)
  for n in "${nodes[@]}"; do
@@ -21,7 +23,7 @@ up)
  done
  for i in {1..120}; do
   sleep 10
-  if remote spark3 'curl -fs --max-time 3 localhost:8899/v1/models|grep -q Ling-3.3-flash'; then exec bash control.sh verify; fi
+  if remote spark3 'curl -fs --max-time 3 localhost:8899/v1/models|grep -q Ling-3.3-flash'; then remote spark3 "systemctl --user start ling33-alias.service"; exec bash control.sh verify; fi
   for n in "${nodes[@]}"; do remote "$n" 'docker inspect ling33-tp4 --format "{{.State.Running}}"|grep -q true' || exit 1; done
  done
  exit 1;;

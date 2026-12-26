@@ -1,0 +1,9 @@
+[Unit]
+Description=Ling TP4 Tailscale agent endpoint
+[Service]
+Environment=LING_BIND=100.99.120.29:8888
+ExecStartPre=/usr/bin/curl -fsS --max-time 5 http://127.0.0.1:8899/health
+ExecStart=%h/ling33/prod/alias
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
