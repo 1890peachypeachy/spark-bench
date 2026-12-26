@@ -1,7 +1,16 @@
-set -e
-ssh spark3 'cd ~/ling33; timeout 4800 bash run_arms.sh hy128'
-if ssh spark3 'cd ~/ling33/arms/hy128; grep -q LING_HYBRID_DG boot-r0.log && grep -q "math=True.*tool=True" hc.log && grep -q "JSON_RESULT" lc.log'; then
- ssh spark3 'cd ~/ling33; timeout 4800 bash run_arms.sh hy1024'
+#!/bin/bash
+# Swarm update Dec 26: see SWARM.md. One runner only, restore owned by campaign.sh.
+set -eu
+run(){ ssh spark3 "cd ~/ling33; timeout 3600 bash run_arms.sh $1 && (docker logs ling33-tp4 2>&1 | grep -E 'LING_CSA_FUSED_PREFILL_COMPLETED|LING_HYBRID_DG' > arms/$1/dispatch.log || true)"; }
+grade(){ ssh spark3 "cd ~/ling33; python3 grade1225.py arms/$1"; }
+run csa262
+if ssh spark3 'test -f /var/tmp/models/Ling-3.3-flash-dspark-5f452e1/VERIFIED'; then
+ run orig5
+ if grade orig5; then run orig5dg; fi
+fi
+run hy128
+if grade hy128 && ssh spark3 'grep -q LING_HYBRID_DG ~/ling33/arms/hy128/dispatch.log'; then
+ run hy1024
 else
- ssh spark3 'cd ~/ling33; timeout 4800 bash run_arms.sh dgnet262'
+ run dgnet262
 fi
