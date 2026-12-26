@@ -286,6 +286,7 @@ lane_container_names() {
     glm53-tp4|glm53-tp4-ablit) echo "glm53-tf4" ;;
     glm53-vince)         echo "glm53-flash-tf" ;;
     glm53-gr8)           echo "gr8" ;;
+    ling33-tp4) echo "ling33-tp4" ;;
     ling32-tp4)          echo "vllm" ;;
     glm53-tf2)           echo "glm53-flash-tf" ;;
     comfy-engine)        echo "spark-comfy" ;;
@@ -399,9 +400,9 @@ census_reset() { [[ -n "$CENSUS_DIR" ]] && rm -rf "$CENSUS_DIR" 2>/dev/null; CEN
 node_occupants() {
   local node="$1" out lanes=""
   if [[ $CENSUS_ON -eq 1 ]]; then
-    out="$(census_section "$node" "" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
+    out="$(census_section "$node" "" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^ling33-tp4[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
   else
-    out="$(docker_names "$node" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
+    out="$(docker_names "$node" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|sglang|glm53-exl3|glm53-alignfix|glm53-lvkp|glm53-roce|glm53-flash-tf|glm53-tf3|glm53-tp3|dsv41-tf2-lane|glm53-tf4|^inkling2-tp4[|]|^ergo-tp4[|]|^kimi31-tessera[|]|^tp4-lane[|]|^glm53[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^ling33-tp4[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
   fi
   [[ -z "$out" ]] && { echo ""; return; }
   echo "$out" | grep -qE '^inkling2-tp4[|]'       && lanes="$lanes inkling2-tp4"
@@ -412,6 +413,7 @@ node_occupants() {
   echo "$out" | grep -qE '^(spark-ergo-r|ergo-lab-2143-r)[0-3][|]'  && lanes="$lanes ergo-vllm"
   echo "$out" | grep -qE '^spark-ds41f[|]' && lanes="$lanes dsv41-1214"
   echo "$out" | grep -qE '^nemochonk-flash[|]' && lanes="$lanes nemochonk-flash"
+  echo "$out" | grep -qE '^ling33-tp4[|]' && lanes="$lanes ling33-tp4"
   echo "$out" | grep -qE '^glm54-vllm-tp4[|]' && lanes="$lanes glm54-vllm"
   echo "$out" | grep -qE '^hy41-sglang[|]' && lanes="$lanes hy41-flash"
   echo "$out" | grep -qE '^hy41-sglang-tp2[|]' && lanes="$lanes hy41-flash-tp2"
@@ -570,7 +572,7 @@ census() {
   echo "  per-node containers (authoritative for occupancy):"
   local n o
   for n in spark1 spark2 spark3 spark4; do
-    o="$(docker_names "$n" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|sglang|glm53|^inkling2-tp4[|]|^ergo-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
+    o="$(docker_names "$n" | grep -E 'spark-comfy|ming-layer-web|spark-image-lab|dsv41-[34]x|^dsv41-(head|worker)[|]|^tp4-lane[|]|sglang|glm53|^inkling2-tp4[|]|^ergo-tp4[|]|^gr8[|]|^glm53-4x-spark[|]|^ernie55-tf4[|]|^vllm_ling32flash[|]|^spark-ergo-r[0-3][|]|^ergo-lab-2143-r[0-3][|]|^glm53-tessera[|]|^spark-ds41f[|]|^nemochonk-flash[|]|^ling33-tp4[|]|^glm54-vllm-tp4[|]|^hy41-sglang[|]|^hy41-sglang-tp2[|]' || true)"
     if [[ -z "$o" ]]; then printf '    %-8s %s(free)%s\n' "$n" "$D" "$N"
     else printf '    %-8s %s\n' "$n" "$(echo "$o" | paste -sd' ' -)"; fi
   done
@@ -599,7 +601,7 @@ lane_nodes() {
     glm53-tp3)       echo "spark1 spark3 spark4" ;;
     glm53-tp4|glm53-tp4-ablit|glm53-vince) echo "spark1 spark2 spark3 spark4" ;;
     glm53-tessera|glm53-gr8|kimi31-tessera) echo "spark1 spark2 spark3 spark4" ;;
-    inkling2-tp4|ergo-tp4|ergo-vllm|ling32-tp4|dsv41-1214|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "spark1 spark2 spark3 spark4" ;;
+    ling33-tp4|inkling2-tp4|ergo-tp4|ergo-vllm|ling32-tp4|dsv41-1214|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "spark1 spark2 spark3 spark4" ;;
     glm53-tf2|hy41-flash-tp2) echo "spark3 spark4" ;;
     *) return 1 ;;
   esac
@@ -609,8 +611,8 @@ lane_nodes() {
 # can really run tp4 with imagination studio is Ernie. Or inkling small 2"). ERNIE+Studio co-tenancy was
 # verified 2026-11-26 (Ming-Image 0.2 on both nodes beside ernie55-tp4). Everything else is exclusive.
 lane_cotenants() { case "$1" in studio-12|studio-2) echo "inkling2-tp4" ;; *) echo "" ;; esac; }
-lane_endpoint() { case "$1" in comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ergo-vllm|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_ENDPOINT" ;; kimi31-tessera) echo "$KIMI31_ENDPOINT" ;; ergo-tp4) echo "$ERGO_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
-lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_MODEL" ;; ergo-vllm) echo "ergo-1.1t" ;; kimi31-tessera) echo "$KIMI31_MODEL" ;; ergo-tp4) echo "$ERGO_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
+lane_endpoint() { case "$1" in ling33-tp4) echo "http://127.0.0.1:8899/v1" ;; comfy-engine) echo "$COMFY_URL" ;; studio-12|studio-2) echo "$STUDIO_URL" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ergo-vllm|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_ENDPOINT" ;; kimi31-tessera) echo "$KIMI31_ENDPOINT" ;; ergo-tp4) echo "$ERGO_ENDPOINT" ;; *) echo "$DSV41_ENDPOINT" ;; esac; }
+lane_model_id() { case "$1" in ling33-tp4) echo "Ling-3.3-flash" ;; comfy-engine) echo "comfyui(yue2+qwen-image+ming+h3)" ;; studio-12|studio-2) echo "imagination-studio" ;; glm53-tp3|glm53-tp4|glm53-tp4-ablit|glm53-vince|glm53-gr8|glm53-tf2|inkling2-tp4|glm53-tessera|ling32-tp4|nemochonk-flash|glm54-vllm|hy41-flash|hy41-flash-tp2) echo "$GLM53_MODEL" ;; ergo-vllm) echo "ergo-1.1t" ;; kimi31-tessera) echo "$KIMI31_MODEL" ;; ergo-tp4) echo "$ERGO_MODEL" ;; *) echo "$DSV41_MODEL" ;; esac; }
 
 # ── Lane inventory (single source of truth for the sparkDash lane panel) ─────
 # 2026-11-29 (the owner): ONE DeepSeek lane family, dsv41-pico / dsv41-pico-max -- ALL DeepSeek lanes RETIRED 2026-12-08 (Victor), registry entries removed (history: 2026-11-29 note below),
@@ -629,7 +631,7 @@ lane_model_id() { case "$1" in comfy-engine) echo "comfyui(yue2+qwen-image+ming+
 # Standing configurations as of 2026-11-29: (1) TP4 GLM-5.3-Flash / other exclusive TP4 lanes (DeepSeek retired 2026-12-08);
 # (2) TP3 GLM + Imagination Studio on spark2 (glm53-tp3, spark1/3/4); (3) TP2 GLM + Studio (glm53-tf2, spark3+4;
 # spark2 + spark1 for Studio). The old "TP4 DeepSeek + ComfyUI co-tenant" config went with dsv41-tf4-ablit.
-ALL_LANE_IDS="comfy-engine hy41-flash hy41-flash-tp2 glm54-vllm nemochonk-flash dsv41-1214 glm53-tessera glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 studio-12 studio-2"
+ALL_LANE_IDS="comfy-engine hy41-flash hy41-flash-tp2 ling33-tp4 glm54-vllm nemochonk-flash dsv41-1214 glm53-tessera glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 studio-12 studio-2"
 # RETIRED 2026-12-11 (Victor): weights removed. ling32-tp4 archived to spark-bench/archive/ling32-2026-12-11; kimi31-tessera and ernie55 weights gone.
 # RETIRED 2026-12-23 (Victor): ergo-tp4, ergo-vllm - weights and shards deleted, not archived.
 RETIRED_LANE_IDS="ling32-tp4 kimi31-tessera ernie55-tf4 ernie55-tp4 ergo-tp4 ergo-vllm"
@@ -659,6 +661,7 @@ lane_label() {
     ergo-vllm)     echo "Ergo 1.1T EXL3 · K7 ring · 9.5 GiB FP8 KV · 4 Sparks · 262K · Hermes :8888 (exclusive)";;
     hy41-flash-tp2)  echo "Hy4.1-flash-NVFP4 (TP2 Co-Tenant) · SGLang TP2 (spark3+4) + GB10 ATS NVMe-mmap Engram + SM121 Split-K sparse MLA + DFly2.1 · 592K live BF16 KV · co-runs with studio-12 on spark1+2";;
     hy41-flash)      echo "Hy4.1-flash-NVFP4 (Tencent/RadixArk) · SGLang TP4 + SM121 Split-K Triton sparse MLA + Full CG + DFly2.1 + Dual-Rail RoCE · 701K live BF16 KV (1M ctx), 32 seqs · Hermes :8888 (exclusive)";;
+    ling33-tp4) echo "Ling 3.3 Flash NVFP4 TP4 experimental, Spark3 loopback 8899" ;;
     glm54-vllm)      echo "GLM-5.4-MXFP4-FP8 (RadixArk) · vLLM TP4 + SM120 sparse-bank + Full CG + DFlash2 k=3 + Dual-Rail RoCE + NVMe SSD KV offload · ctx 120K (+SSD), 8 seqs · Hermes :8888 (exclusive)";;
     nemochonk-flash) echo "Mistral 5 Flash (NemoChonk 422B-A24B Pruned) · vLLM TP4 Turbo v4 (TTGAI dead-neuron pruned + NVFP4 + Humming MoE overlap + fused MTP d332 + 1-shot RoCE AR/AG + TC=106) · ctx 1M, 32 seqs · Hermes :8888 (exclusive)";;
     dsv41-1214)    echo "DeepSeek-V4.1-Flash-1214 · spark-ds41f vLLM 0.35 TP4-switched · native weights 8108c1f4 · ctx 256K, 32 seqs · 4 KiB kernel --unqualified-shape · Hermes :8888 (exclusive)";;
@@ -3032,8 +3035,10 @@ glm54_vllm_down() {
 }
 
 # ── verify ───────────────────────────────────────────────────────────────────
+ling33_control() { bash "$HOME/recipe-db/spark-bench/models/ling33-tp4/control.sh" "$1"; }
 verify_lane() {
   local lane="$1"
+  if [[ "$lane" == ling33-tp4 ]]; then ling33_control verify; return $?; fi
   [[ "$lane" == "studio-12" || "$lane" == "studio-2" ]] && { studio_12_verify; return; }
   STEPS=3; STEPNO=0; FAILED=0; NEXT_CMD="nothing"
   # ComfyUI is NOT an OpenAI endpoint: no /v1/models, no chat completions. The standard
@@ -3124,6 +3129,7 @@ lanes:
   ergo-vllm         spark1-4      Ergo EXL3 DSpark K7 ring · 9.5 GiB · ergo-1.1t + GLM-5.3-Flash-EXL3 at tailnet :8888
   hy41-flash-tp2    spark3-4      Hy4.1-flash-NVFP4 · SGLang TP2 + GB10 ATS NVMe-mmap Engram + DFly2.1 · 592K KV · co-runs with studio-12 (spark1-2)
   hy41-flash        spark1-4      Hy4.1-flash-NVFP4 · SGLang TP4 + SM121 Split-K sparse MLA + DFly2.1 · 701K live KV (1M ctx) · GLM-5.3-Flash-EXL3 at tailnet :8888
+  ling33-tp4        spark1-4      Ling 3.3 Flash loopback 8899
   glm54-vllm        spark1-4      GLM-5.4-MXFP4-FP8 · vLLM TP4 + Full CG + DFlash2 k=3 + NVMe SSD KV · 120K ctx (+SSD) · GLM-5.3-Flash-EXL3 at tailnet :8888
   nemochonk-flash   spark1-4      Mistral 5 Flash (NemoChonk 422B-A24B) · vLLM TP4 Turbo · 256K ctx · GLM-5.3-Flash-EXL3 at tailnet :8888
   dsv41-1214        spark1-4      DeepSeek-V4.1-Flash-1214 · spark-ds41f TP4-switched native · 1M ctx · GLM-5.3-Flash-EXL3 at tailnet :8888
@@ -3156,6 +3162,7 @@ sync_hermes_context() {
     comfy-engine|studio-12|studio-2) return 0 ;;
     nemochonk-flash) ctx=1048576 ;;
     hy41-flash|hy41-flash-tp2) ctx=1048576 ;;
+    ling33-tp4) return 0 ;;
     glm54-vllm) ctx=122880 ;;
     *) ctx=262144 ;;
   esac
@@ -3264,12 +3271,12 @@ case "$ACT" in
   up)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_up ;; hy41-flash) hy41_flash_up ;; hy41-flash-tp2) hy41_flash_tp2_up ;; glm54-vllm) glm54_vllm_up ;; nemochonk-flash) nemochonk_flash_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; glm53-tf2) glm53_tf2_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac
+    case "$LANE" in comfy-engine) comfy_engine_up ;; hy41-flash) hy41_flash_up ;; hy41-flash-tp2) hy41_flash_tp2_up ;; ling33-tp4) ling33_control up ;; glm54-vllm) glm54_vllm_up ;; nemochonk-flash) nemochonk_flash_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; glm53-tf2) glm53_tf2_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac
     _up_rc=$?; [[ $_up_rc -eq 0 ]] && sync_hermes_context "$LANE"; exit $_up_rc ;;
   down)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
-    case "$LANE" in comfy-engine) comfy_engine_down ;; hy41-flash) hy41_flash_down ;; hy41-flash-tp2) hy41_flash_tp2_down ;; glm54-vllm) glm54_vllm_down ;; nemochonk-flash) nemochonk_flash_down ;; dsv41-1214) dsv41_1214_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-vince) glm53_vince_down ;; glm53-gr8) glm53_gr8_down ;; kimi31-tessera) kimi31_tessera_down ;; inkling2-tp4) inkling2_tp4_down ;; ergo-tp4) ergo_tp4_down ;; ling32-tp4) ling32_tp4_down ;; glm53-tf2) glm53_tf2_down ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_down ;; hy41-flash) hy41_flash_down ;; hy41-flash-tp2) hy41_flash_tp2_down ;; ling33-tp4) ling33_control down ;; glm54-vllm) glm54_vllm_down ;; nemochonk-flash) nemochonk_flash_down ;; dsv41-1214) dsv41_1214_down ;; glm53-tp3) glm53_tf3_down ;; glm53-tp4) glm53_tp4_down ;; glm53-tp4-ablit) glm53_tp4_ablit_down ;; glm53-vince) glm53_vince_down ;; glm53-gr8) glm53_gr8_down ;; kimi31-tessera) kimi31_tessera_down ;; inkling2-tp4) inkling2_tp4_down ;; ergo-tp4) ergo_tp4_down ;; ling32-tp4) ling32_tp4_down ;; glm53-tf2) glm53_tf2_down ;; studio-12) studio_12_down ;; studio-2) studio_2_down ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   verify)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -3284,7 +3291,7 @@ case "$ACT" in
     bn=""; bo=""; busy=""
     for bn in $(lane_nodes "$LANE"); do bo="$(node_occupants "$bn")"; [[ -n "$bo" ]] && busy="$busy $bn($bo)"; done
     [[ -n "$busy" ]] && info "busy right now:$busy — 'up' would refuse on those nodes; the guards below still run"
-    case "$LANE" in comfy-engine) comfy_engine_up ;; hy41-flash) hy41_flash_up ;; hy41-flash-tp2) hy41_flash_tp2_up ;; glm54-vllm) glm54_vllm_up ;; nemochonk-flash) nemochonk_flash_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; glm53-tf2) glm53_tf2_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
+    case "$LANE" in comfy-engine) comfy_engine_up ;; hy41-flash) hy41_flash_up ;; hy41-flash-tp2) hy41_flash_tp2_up ;; ling33-tp4) ling33_control up ;; glm54-vllm) glm54_vllm_up ;; nemochonk-flash) nemochonk_flash_up ;; dsv41-1214) dsv41_1214_up ;; glm53-tp3) glm53_tf3_up ;; glm53-tp4) glm53_tp4_up ;; glm53-tp4-ablit) glm53_tp4_ablit_up ;; glm53-vince) glm53_vince_up ;; glm53-gr8) glm53_gr8_up ;; kimi31-tessera) kimi31_tessera_up ;; glm53-tf2) glm53_tf2_up ;; inkling2-tp4) inkling2_tp4_up ;; ergo-tp4) ergo_tp4_up ;; ling32-tp4) ling32_tp4_up ;; studio-12) studio_12_up ;; studio-2) studio_2_up ;; *) echo "unknown lane: $LANE" >&2; usage; exit 2 ;; esac ;;
   rotate)
     [[ -z "$LANE" ]] && { usage; exit 2; }
     lane_nodes "$LANE" >/dev/null || { echo "unknown lane: $LANE" >&2; usage; exit 2; }
@@ -3300,7 +3307,7 @@ case "$ACT" in
       o="$(node_occupants "$n")"
       [[ -n "$o" ]] && occ_list="$occ_list $o"
     done
-    for other in comfy-engine hy41-flash hy41-flash-tp2 glm54-vllm nemochonk-flash dsv41-1214 glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 ergo-tp4 ergo-vllm; do
+    for other in comfy-engine hy41-flash hy41-flash-tp2 ling33-tp4 glm54-vllm nemochonk-flash dsv41-1214 glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 ergo-tp4 ergo-vllm; do
       [[ "$other" == "$LANE" ]] && continue
       [[ "$LANE" == "studio-12" || "$LANE" == "studio-2" ]] && continue   # studio-12 parks nothing but LLM lanes on spark1 (see occupancy)
       case " $occ_list " in *" $other "*) echo "${Y}parks $other${N}"; "${0:-$HERE/spark-lane}" down "$other" || true ;; esac
@@ -3318,6 +3325,7 @@ case "$ACT" in
       ergo-vllm) echo "${B}ergo-vllm head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} spark-ergo-r0 2>&1"; exit 0 ;;
       hy41-flash-tp2) echo "${B}hy41-flash-tp2 head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} hy41-sglang-tp2 2>&1"; exit 0 ;;
       hy41-flash) echo "${B}hy41-flash head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} hy41-sglang 2>&1"; exit 0 ;;
+      ling33-tp4) echo "${B}ling33-tp4 head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} ling33-tp4 2>&1"; exit 0 ;;
       glm54-vllm) echo "${B}glm54-vllm head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} glm54-vllm-tp4 2>&1"; exit 0 ;;
       nemochonk-flash) echo "${B}nemochonk-flash head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "tail -n ${TAIL:-40} ~/.cache/nemochonk-flash/logs/flash-r0-latest.log 2>&1"; exit 0 ;;
       dsv41-1214) echo "${B}dsv41-1214 head log on spark3${N} (tail ${TAIL:-40})"; ssh $SSH_OPTS -l "$DSV4114_USER" spark3 "docker logs --tail ${TAIL:-40} spark-ds41f 2>&1"; exit 0 ;;
