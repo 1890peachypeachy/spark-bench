@@ -1,16 +1,28 @@
 #!/bin/bash
-# Swarm update Dec 26: see SWARM.md. One runner only, restore owned by campaign.sh.
+# Swarm + Victor directive Dec 26 00:29 PT:
+# If clean DSpark works with a significant jump (C1 >= 42 tok/s, accept > 1.5, all gates + 3/3 needles PASS),
+# DO NOT restore DeepSeek — skip campaign.sh's EXIT restore trap and hand off to ling-close-1225 for production promotion.
 set -eu
 run(){ ssh spark3 "cd ~/ling33; timeout 3600 bash run_arms.sh $1 && (docker logs ling33-tp4 2>&1 | grep -E 'LING_CSA_FUSED_PREFILL_COMPLETED|LING_HYBRID_DG' > arms/$1/dispatch.log || true)"; }
 grade(){ ssh spark3 "cd ~/ling33; python3 grade1225.py arms/$1"; }
 run csa262
 if ssh spark3 'test -f /var/tmp/models/Ling-3.3-flash-dspark-5f452e1/VERIFIED'; then
  run orig5
- if grade orig5; then run orig5dg; fi
+ if grade orig5; then
+  run orig5dg
+  run orig5b12x
+ fi
 fi
 run hy128
 if grade hy128 && ssh spark3 'grep -q LING_HYBRID_DG ~/ling33/arms/hy128/dispatch.log'; then
  run hy1024
 else
  run dgnet262
+fi
+if promo=$(ssh spark3 'cd ~/ling33; python3 check_promote1225.py arms/orig5dg arms/orig5b12x'); then
+ echo "$promo" | tee PROMOTE_LING
+ echo "DSPARK_PROMOTE_SKIP_DEEPSEEK_RESTORE: $promo"
+ # Prevent parent campaign.sh EXIT trap from tearing down Ling and restoring DeepSeek.
+ # launchd reentry hits overnight.sh .started guard and cleanly unloads com.spark.lingnight1225.
+ kill -9 "$PPID"
 fi
