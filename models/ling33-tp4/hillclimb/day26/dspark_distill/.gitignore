@@ -1,0 +1,6 @@
+# Never commit exported local Hermes/Alma chat traces or manifests to git.
+*.jsonl
+*.manifest.json
+*.parquet
+*.pt
+*.safetensors
