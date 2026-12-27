@@ -59,7 +59,7 @@ _L33_HOOK_INSTALLED = False
 
 
 def _l33_layer_idx(prefix: str) -> int | None:
-    m = _l33_re.search(r"\.layers\.(\d+)\.", prefix)
+    m = _l33_re.search(r"(?:^|\.)layers\.(\d+)\.", prefix)
     return int(m.group(1)) if m else None
 
 
@@ -121,14 +121,11 @@ def _l33_install_humming_calib_hook(calib_dir: str, flush_every: int = 8) -> Non
                 g = gu[s:e_, :inter_dim].float()
                 u = gu[s:e_, inter_dim : 2 * inter_dim].float()
                 act_absmax[s:e_] = (_l33_torch.nn.functional.silu(g) * u).abs().amax(dim=1)
-            offs = expert_offsets.tolist()
-            num_e = len(offs) - 1
-            for e in range(num_e):
-                a, b = offs[e], offs[e + 1]
-                if b > a:
-                    mx = act_absmax[a:b].max()
-                    _l33_torch.maximum(st["w2_amax"][e], mx, out=st["w2_amax"][e])
-                    st["w2_hits"][e] += (b - a)
+            counts = expert_offsets.diff().long()
+            ids = _l33_torch.repeat_interleave(
+                _l33_torch.arange(counts.numel(), device=gu.device), counts, output_size=n_valid)
+            st["w2_amax"].scatter_reduce_(0, ids, act_absmax, reduce="amax", include_self=True)
+            st["w2_hits"].add_(counts)
         elif topk_ids is not None:
             flat_ids = topk_ids.reshape(-1)
             valid = flat_ids >= 0
@@ -182,7 +179,7 @@ def _l33_install_humming_calib_hook(calib_dir: str, flush_every: int = 8) -> Non
                 self.process_input = orig_proc
                 self.humming_forward = orig_hf
             st["calls"] += 1
-            if st["calls"] % flush_every == 0:
+            if st["calls"] == 1 or st["calls"] % flush_every == 0:
                 _l33_flush_layer(layer_idx, calib_dir, st["tp_rank"])
             return res
         return _orig_grp_apply(
@@ -215,7 +212,7 @@ def _l33_install_humming_calib_hook(calib_dir: str, flush_every: int = 8) -> Non
             finally:
                 self.process_input = orig_proc
             st["calls"] += 1
-            if st["calls"] % flush_every == 0:
+            if st["calls"] == 1 or st["calls"] % flush_every == 0:
                 _l33_flush_layer(layer_idx, calib_dir, st["tp_rank"])
             return res
         return _orig_idx_apply(
@@ -235,14 +232,14 @@ def _l33_maybe_attach_calib(self, layer) -> None:
         return
     if str(getattr(self.moe, "activation", "")) != "MoEActivation.SILU":
         return
-    prefix = getattr(layer, "prefix", "")
+    prefix = layer.layer_name
     layer_idx = _l33_layer_idx(prefix)
     if layer_idx is None:
-        return
+        raise ValueError(prefix)
     flush_every = int(_l33_os.environ.get("LING33_CALIB_FLUSH_EVERY", "8"))
     _l33_install_humming_calib_hook(calib_dir, flush_every=flush_every)
     tp_rank = int(self.moe.tp_rank)
-    num_e = int(layer.num_experts)
+    num_e = int(layer.local_num_experts)
     dev = layer.w13_weight.device
     _L33_CALIB_STATE[layer_idx] = {
         "tp_rank": tp_rank,
@@ -259,7 +256,7 @@ def _l33_maybe_inject_scales(self, layer) -> None:
     path = _l33_os.environ.get("LING33_CALIB_SCALES_PATH", "").strip()
     if not path or self.use_a16:
         return
-    prefix = getattr(layer, "prefix", "")
+    prefix = layer.layer_name
     layer_idx = _l33_layer_idx(prefix)
     if layer_idx is None:
         raise RuntimeError(f"Cannot parse layer index from prefix={prefix!r}")
@@ -447,6 +444,8 @@ def cmd_merge(args: argparse.Namespace) -> None:
     staging = Path(args.staging_dir)
     staging.mkdir(parents=True, exist_ok=True)
     nodes = args.nodes.split(",")  # e.g. local,spark@10.73.0.1,spark2@10.73.0.2,spark4@10.73.0.4
+    if len(nodes) != 4:
+        raise ValueError("TP4 requires four ranks")
     for r, host in enumerate(nodes):
         dst = staging / f"rank{r}"
         dst.mkdir(parents=True, exist_ok=True)
@@ -467,6 +466,11 @@ def cmd_merge(args: argparse.Namespace) -> None:
             if not fp.exists():
                 raise FileNotFoundError(f"Missing calibration dump: {fp}")
             d = torch.load(fp, map_location="cpu", weights_only=True)
+            if (d["tp_rank"], d["layer_idx"]) != (r, layer_idx):
+                raise ValueError(f"Wrong rank or layer in {fp}")
+            if not (0 < d["w13_amax"] < float("inf") and torch.isfinite(d["w2_amax"]).all()
+                    and d["w2_amax"].max() > 0 and d["w2_hits"].sum() > 0):
+                raise ValueError(f"Invalid activation stats in {fp}")
             w13_amax = max(w13_amax, float(d["w13_amax"]))
             wa = d["w2_amax"].float()
             wh = d["w2_hits"].long()
