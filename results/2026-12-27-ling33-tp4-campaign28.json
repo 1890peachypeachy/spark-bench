@@ -1,0 +1,2821 @@
+{
+ "campaign": "ling33-tp4 campaign28",
+ "date": "2026-12-27",
+ "arms": {
+  "c28_a": {
+   "complete": true,
+   "errors": {
+    "needle261k": "<HTTPError 400: 'Bad Request'>"
+   },
+   "unclean_sections": [
+    "needle261k"
+   ],
+   "preemptions": 0.0,
+   "qc": {
+    "passed": 15,
+    "total": 16,
+    "failed": [
+     "math_03"
+    ]
+   },
+   "kv_tokens": 1010927,
+   "kv_block_sizes": [
+    [
+     "(1792, 1792, 1792, 1792, 1792, 16, 1792)",
+     ""
+    ]
+   ],
+   "c1_t0": {
+    "mean_tps": 68.23,
+    "categories": {
+     "code": {
+      "tps": 70.69,
+      "accept_len": 4.481,
+      "pos_accept": [
+       0.898,
+       0.797,
+       0.695,
+       0.583,
+       0.507
+      ],
+      "rounds_per_s": 15.71
+     },
+     "json": {
+      "tps": 76.95,
+      "accept_len": 4.864,
+      "pos_accept": [
+       0.911,
+       0.828,
+       0.766,
+       0.714,
+       0.646
+      ],
+      "rounds_per_s": 15.84
+     },
+     "math": {
+      "tps": 82.82,
+      "accept_len": 5.391,
+      "pos_accept": [
+       0.96,
+       0.914,
+       0.875,
+       0.837,
+       0.805
+      ],
+      "rounds_per_s": 15.37
+     },
+     "prose": {
+      "tps": 42.45,
+      "accept_len": 2.616,
+      "pos_accept": [
+       0.671,
+       0.427,
+       0.258,
+       0.158,
+       0.101
+      ],
+      "rounds_per_s": 15.96
+     }
+    }
+   },
+   "c1_t07": {
+    "mean_tps": 67.43,
+    "categories": {
+     "code": {
+      "tps": 70.68,
+      "accept_len": 4.493,
+      "pos_accept": [
+       0.896,
+       0.801,
+       0.695,
+       0.593,
+       0.508
+      ],
+      "rounds_per_s": 15.69
+     },
+     "json": {
+      "tps": 75.59,
+      "accept_len": 4.758,
+      "pos_accept": [
+       0.896,
+       0.814,
+       0.741,
+       0.684,
+       0.623
+      ],
+      "rounds_per_s": 15.8
+     },
+     "math": {
+      "tps": 83.17,
+      "accept_len": 5.439,
+      "pos_accept": [
+       0.959,
+       0.923,
+       0.896,
+       0.853,
+       0.808
+      ],
+      "rounds_per_s": 15.3
+     },
+     "prose": {
+      "tps": 40.26,
+      "accept_len": 2.5,
+      "pos_accept": [
+       0.665,
+       0.4,
+       0.224,
+       0.128,
+       0.083
+      ],
+      "rounds_per_s": 15.95
+     }
+    }
+   },
+   "pf18k": {
+    "tps_median": 1922.9,
+    "tps": [
+     1922.9,
+     1925.2,
+     1921.7
+    ],
+    "pt": 18453,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "pf137k": {
+    "tps_median": 1884.8,
+    "tps": [
+     1885.7,
+     1883.7,
+     1884.8
+    ],
+    "pt": 140454,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     2325,
+     5376,
+     5376,
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "c8": {
+    "total_tps_median": 155.27,
+    "total_tps": [
+     155.93,
+     153.85,
+     155.27
+    ],
+    "max_ttft": 1.274,
+    "min_stream_tps": 19.88
+   },
+   "c16": {
+    "total_tps_median": 166.82,
+    "total_tps": [
+     165.79,
+     171.12,
+     166.82
+    ],
+    "max_ttft": 1.046,
+    "min_stream_tps": 10.61
+   },
+   "needle137k": {
+    "cold": {
+     "ans": "AMBER-672948",
+     "want": "AMBER-672948",
+     "ok": true,
+     "pt": 140509,
+     "ttft": 74.558,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-672948",
+     "want": "AMBER-672948",
+     "ok": true,
+     "pt": 140509,
+     "ttft": 0.727,
+     "hits": 139776.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-133776",
+      "want": "VIOLET-133776",
+      "ok": true,
+      "pt": 140510,
+      "ttft": 0.703,
+      "hits": 139776.0
+     },
+     {
+      "ans": "COBALT-292850",
+      "want": "COBALT-292850",
+      "ok": true,
+      "pt": 140509,
+      "ttft": 0.772,
+      "hits": 139776.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle200k": {
+    "cold": {
+     "ans": "AMBER-484718",
+     "want": "AMBER-484718",
+     "ok": true,
+     "pt": 205664,
+     "ttft": 110.828,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-484718",
+     "want": "AMBER-484718",
+     "ok": true,
+     "pt": 205664,
+     "ttft": 1.203,
+     "hits": 204288.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-557327",
+      "want": "VIOLET-557327",
+      "ok": true,
+      "pt": 205665,
+      "ttft": 1.14,
+      "hits": 204288.0
+     },
+     {
+      "ans": "COBALT-130463",
+      "want": "COBALT-130463",
+      "ok": true,
+      "pt": 205664,
+      "ttft": 1.18,
+      "hits": 204288.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle261k": {
+    "error": "<HTTPError 400: 'Bad Request'>"
+   },
+   "ledger": {
+    "rows": [
+     {
+      "cold": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27188,
+       "ttft": 14.162,
+       "hits": 0.0
+      },
+      "warm": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27188,
+       "ttft": 0.334,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27188,
+       "ttft": 0.338,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27188,
+       "ttft": 0.351,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27188,
+       "ttft": 0.343,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27188,
+       "ttft": 0.337,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     }
+    ],
+    "ok": true
+   },
+   "appendonly": {
+    "rows": [
+     {
+      "ok": true,
+      "hits": 0.0,
+      "pt": 8757
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8807
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8857
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8907
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8957
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9007
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9057
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9107
+     }
+    ],
+    "ok": true
+   },
+   "diverge": {
+    "rows": [
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19670,
+      "ttft": 10.25,
+      "hits": 0.0
+     },
+     {
+      "ans": "REEF-9032",
+      "want": "REEF-9032",
+      "ok": true,
+      "pt": 19670,
+      "ttft": 1.014,
+      "hits": 17920.0
+     },
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19670,
+      "ttft": 1.024,
+      "hits": 17920.0
+     }
+    ],
+    "ok": true
+   },
+   "eviction": {
+    "first": {
+     "ans": "AMBER-165777",
+     "want": "AMBER-165777",
+     "ok": true,
+     "pt": 140507,
+     "ttft": 74.746,
+     "hits": 0.0
+    },
+    "resumed": {
+     "ans": "AMBER-165777",
+     "want": "AMBER-165777",
+     "ok": true,
+     "pt": 140507,
+     "ttft": 74.682,
+     "hits": 0.0
+    },
+    "evicted": true,
+    "ok": true
+   },
+   "tools": {
+    "rows": [
+     {
+      "ok": true,
+      "ans": "There are 37 units of part BRKT-100 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 40 units of part BRKT-101 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are **43 units** of part **BRKT-102** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 46 units of part BRKT-103 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are **49 units** of part **BRKT-104** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 52 units of part BRKT-105 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 55 units of part BRKT-106 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 58 units of part BRKT-107 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "61 units of part BRKT-108 are in stock."
+     }
+    ],
+    "passed": 9,
+    "total": 9,
+    "ok": true
+   },
+   "stall30k": {
+    "prefill_pt": 29879,
+    "prefill_ttft": 27.31,
+    "worst_gap_s": 1.119,
+    "gaps": [
+     1.119,
+     1.119,
+     1.119,
+     1.119
+    ],
+    "chunks_per_s_during": [
+     3.19,
+     3.19,
+     3.19,
+     3.19
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "stall137k": {
+    "prefill_pt": 140448,
+    "prefill_ttft": 132.98,
+    "worst_gap_s": 1.251,
+    "gaps": [
+     1.251,
+     1.25,
+     1.251,
+     1.251
+    ],
+    "chunks_per_s_during": [
+     2.99,
+     2.99,
+     2.99,
+     2.99
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "ranks": {
+    "0": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 70.0,
+     "mem_avail_gib_min": 9.3,
+     "gpu_gib_max": 98.5
+    },
+    "1": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 74.0,
+     "mem_avail_gib_min": 11.3,
+     "gpu_gib_max": 98.5
+    },
+    "2": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 77.0,
+     "mem_avail_gib_min": 11.3,
+     "gpu_gib_max": 98.5
+    },
+    "3": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 72.0,
+     "mem_avail_gib_min": 11.3,
+     "gpu_gib_max": 98.5
+    }
+   }
+  },
+  "c28_b7168": {
+   "complete": true,
+   "errors": {},
+   "unclean_sections": [],
+   "preemptions": 0.0,
+   "qc": {
+    "passed": 15,
+    "total": 16,
+    "failed": [
+     "math_03"
+    ]
+   },
+   "kv_tokens": 981645,
+   "kv_block_sizes": [
+    [
+     "(1792, 1792, 1792, 1792, 1792, 16, 1792)",
+     ""
+    ]
+   ],
+   "c1_t0": {
+    "mean_tps": 68.72,
+    "categories": {
+     "code": {
+      "tps": 71.02,
+      "accept_len": 4.549,
+      "pos_accept": [
+       0.901,
+       0.79,
+       0.694,
+       0.614,
+       0.55
+      ],
+      "rounds_per_s": 15.53
+     },
+     "json": {
+      "tps": 77.92,
+      "accept_len": 4.929,
+      "pos_accept": [
+       0.929,
+       0.845,
+       0.78,
+       0.713,
+       0.662
+      ],
+      "rounds_per_s": 15.69
+     },
+     "math": {
+      "tps": 82.69,
+      "accept_len": 5.428,
+      "pos_accept": [
+       0.965,
+       0.922,
+       0.883,
+       0.846,
+       0.811
+      ],
+      "rounds_per_s": 15.23
+     },
+     "prose": {
+      "tps": 43.25,
+      "accept_len": 2.679,
+      "pos_accept": [
+       0.706,
+       0.454,
+       0.268,
+       0.156,
+       0.095
+      ],
+      "rounds_per_s": 15.88
+     }
+    }
+   },
+   "c1_t07": {
+    "mean_tps": 68.21,
+    "categories": {
+     "code": {
+      "tps": 71.33,
+      "accept_len": 4.557,
+      "pos_accept": [
+       0.892,
+       0.793,
+       0.705,
+       0.626,
+       0.541
+      ],
+      "rounds_per_s": 15.62
+     },
+     "json": {
+      "tps": 75.96,
+      "accept_len": 4.819,
+      "pos_accept": [
+       0.899,
+       0.815,
+       0.753,
+       0.702,
+       0.649
+      ],
+      "rounds_per_s": 15.72
+     },
+     "math": {
+      "tps": 83.25,
+      "accept_len": 5.444,
+      "pos_accept": [
+       0.965,
+       0.925,
+       0.893,
+       0.853,
+       0.809
+      ],
+      "rounds_per_s": 15.29
+     },
+     "prose": {
+      "tps": 42.29,
+      "accept_len": 2.627,
+      "pos_accept": [
+       0.676,
+       0.426,
+       0.269,
+       0.16,
+       0.096
+      ],
+      "rounds_per_s": 15.91
+     }
+    }
+   },
+   "pf18k": {
+    "tps_median": 1897.3,
+    "tps": [
+     1899.7,
+     1897.3,
+     1896.9
+    ],
+    "pt": 18457,
+    "max_chunk": 7168,
+    "chunks_first_trial": [
+     7168,
+     7168
+    ],
+    "cold_hits": 0.0
+   },
+   "pf137k": {
+    "tps_median": 1856.8,
+    "tps": [
+     1856.7,
+     1857.4,
+     1856.8
+    ],
+    "pt": 140458,
+    "max_chunk": 7168,
+    "chunks_first_trial": [
+     4121,
+     7168,
+     7168,
+     7168,
+     7168,
+     7168
+    ],
+    "cold_hits": 0.0
+   },
+   "c8": {
+    "total_tps_median": 165.92,
+    "total_tps": [
+     165.92,
+     159.59,
+     166.9
+    ],
+    "max_ttft": 0.847,
+    "min_stream_tps": 20.44
+   },
+   "c16": {
+    "total_tps_median": 175.01,
+    "total_tps": [
+     179.31,
+     175.01,
+     169.73
+    ],
+    "max_ttft": 0.933,
+    "min_stream_tps": 10.8
+   },
+   "needle137k": {
+    "cold": {
+     "ans": "AMBER-516121",
+     "want": "AMBER-516121",
+     "ok": true,
+     "pt": 140513,
+     "ttft": 75.825,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-516121",
+     "want": "AMBER-516121",
+     "ok": true,
+     "pt": 140513,
+     "ttft": 0.705,
+     "hits": 139776.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-463640",
+      "want": "VIOLET-463640",
+      "ok": true,
+      "pt": 140514,
+      "ttft": 0.794,
+      "hits": 139776.0
+     },
+     {
+      "ans": "COBALT-353196",
+      "want": "COBALT-353196",
+      "ok": true,
+      "pt": 140513,
+      "ttft": 0.713,
+      "hits": 139776.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle200k": {
+    "cold": {
+     "ans": "AMBER-842865",
+     "want": "AMBER-842865",
+     "ok": true,
+     "pt": 205668,
+     "ttft": 112.713,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-842865",
+     "want": "AMBER-842865",
+     "ok": true,
+     "pt": 205668,
+     "ttft": 1.179,
+     "hits": 204288.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-346886",
+      "want": "VIOLET-346886",
+      "ok": true,
+      "pt": 205669,
+      "ttft": 1.221,
+      "hits": 204288.0
+     },
+     {
+      "ans": "COBALT-794693",
+      "want": "COBALT-794693",
+      "ok": true,
+      "pt": 205668,
+      "ttft": 1.158,
+      "hits": 204288.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle261k": {
+    "cold": {
+     "ans": "AMBER-187614",
+     "want": "AMBER-187614",
+     "ok": true,
+     "pt": 261257,
+     "ttft": 145.285,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-187614",
+     "want": "AMBER-187614",
+     "ok": true,
+     "pt": 261257,
+     "ttft": 1.295,
+     "hits": 259840.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-172179",
+      "want": "VIOLET-172179",
+      "ok": true,
+      "pt": 261258,
+      "ttft": 1.243,
+      "hits": 259840.0
+     },
+     {
+      "ans": "COBALT-208221",
+      "want": "COBALT-208221",
+      "ok": true,
+      "pt": 261257,
+      "ttft": 1.295,
+      "hits": 259840.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "ledger": {
+    "rows": [
+     {
+      "cold": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27231,
+       "ttft": 14.244,
+       "hits": 0.0
+      },
+      "warm": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27231,
+       "ttft": 0.386,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27231,
+       "ttft": 0.364,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27231,
+       "ttft": 0.37,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27231,
+       "ttft": 0.361,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Kestrel",
+       "want": "Mallow",
+       "ok": false,
+       "pt": 27231,
+       "ttft": 0.38,
+       "hits": 26880.0
+      },
+      "exact_match": false
+     }
+    ],
+    "ok": false
+   },
+   "appendonly": {
+    "rows": [
+     {
+      "ok": true,
+      "hits": 0.0,
+      "pt": 8761
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8811
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8861
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8911
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8961
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9011
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9061
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9111
+     }
+    ],
+    "ok": true
+   },
+   "diverge": {
+    "rows": [
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19674,
+      "ttft": 10.287,
+      "hits": 0.0
+     },
+     {
+      "ans": "REEF-9032",
+      "want": "REEF-9032",
+      "ok": true,
+      "pt": 19674,
+      "ttft": 1.022,
+      "hits": 17920.0
+     },
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19674,
+      "ttft": 1.012,
+      "hits": 17920.0
+     }
+    ],
+    "ok": true
+   },
+   "eviction": {
+    "first": {
+     "ans": "AMBER-800213",
+     "want": "AMBER-800213",
+     "ok": true,
+     "pt": 140511,
+     "ttft": 75.804,
+     "hits": 0.0
+    },
+    "resumed": {
+     "ans": "AMBER-800213",
+     "want": "AMBER-800213",
+     "ok": true,
+     "pt": 140511,
+     "ttft": 75.829,
+     "hits": 0.0
+    },
+    "evicted": true,
+    "ok": true
+   },
+   "tools": {
+    "rows": [
+     {
+      "ok": true,
+      "ans": "There are **37 units** of part **BRKT-100** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 40 units of part BRKT-101 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 43 units of part BRKT-102 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 46 units of part BRKT-103 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 49 units of part BRKT-104 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 52 units of part BRKT-105 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 55 units of part BRKT-106 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 58 units of part BRKT-107 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "61 units of part BRKT-108 are currently in stock."
+     }
+    ],
+    "passed": 9,
+    "total": 9,
+    "ok": true
+   },
+   "stall30k": {
+    "prefill_pt": 29883,
+    "prefill_ttft": 27.39,
+    "worst_gap_s": 1.115,
+    "gaps": [
+     1.115,
+     1.115,
+     1.114,
+     1.115
+    ],
+    "chunks_per_s_during": [
+     3.18,
+     3.18,
+     3.18,
+     3.18
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "stall137k": {
+    "prefill_pt": 140452,
+    "prefill_ttft": 132.48,
+    "worst_gap_s": 1.248,
+    "gaps": [
+     1.248,
+     1.247,
+     1.248,
+     1.248
+    ],
+    "chunks_per_s_during": [
+     3.0,
+     3.0,
+     3.0,
+     3.0
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "ranks": {
+    "0": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 70.0,
+     "mem_avail_gib_min": 9.1,
+     "gpu_gib_max": 98.6
+    },
+    "1": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 74.0,
+     "mem_avail_gib_min": 11.2,
+     "gpu_gib_max": 98.6
+    },
+    "2": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 76.0,
+     "mem_avail_gib_min": 11.2,
+     "gpu_gib_max": 98.6
+    },
+    "3": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 74.0,
+     "mem_avail_gib_min": 10.8,
+     "gpu_gib_max": 98.6
+    }
+   }
+  },
+  "c28_csa128": {
+   "complete": true,
+   "errors": {},
+   "unclean_sections": [],
+   "preemptions": 0.0,
+   "qc": {
+    "passed": 15,
+    "total": 16,
+    "failed": [
+     "math_03"
+    ]
+   },
+   "kv_tokens": 974673,
+   "kv_block_sizes": [
+    [
+     "(1792, 1792, 1792, 1792, 1792, 16, 1792)",
+     ""
+    ]
+   ],
+   "c1_t0": {
+    "mean_tps": 69.73,
+    "categories": {
+     "code": {
+      "tps": 71.09,
+      "accept_len": 4.468,
+      "pos_accept": [
+       0.879,
+       0.797,
+       0.689,
+       0.6,
+       0.503
+      ],
+      "rounds_per_s": 15.7
+     },
+     "json": {
+      "tps": 78.37,
+      "accept_len": 4.933,
+      "pos_accept": [
+       0.926,
+       0.838,
+       0.775,
+       0.719,
+       0.674
+      ],
+      "rounds_per_s": 15.85
+     },
+     "math": {
+      "tps": 84.46,
+      "accept_len": 5.485,
+      "pos_accept": [
+       0.966,
+       0.932,
+       0.9,
+       0.866,
+       0.82
+      ],
+      "rounds_per_s": 15.43
+     },
+     "prose": {
+      "tps": 44.98,
+      "accept_len": 2.743,
+      "pos_accept": [
+       0.712,
+       0.445,
+       0.287,
+       0.178,
+       0.121
+      ],
+      "rounds_per_s": 15.98
+     }
+    }
+   },
+   "c1_t07": {
+    "mean_tps": 67.85,
+    "categories": {
+     "code": {
+      "tps": 72.52,
+      "accept_len": 4.624,
+      "pos_accept": [
+       0.897,
+       0.811,
+       0.723,
+       0.638,
+       0.556
+      ],
+      "rounds_per_s": 15.65
+     },
+     "json": {
+      "tps": 74.89,
+      "accept_len": 4.731,
+      "pos_accept": [
+       0.9,
+       0.816,
+       0.726,
+       0.666,
+       0.623
+      ],
+      "rounds_per_s": 15.79
+     },
+     "math": {
+      "tps": 83.32,
+      "accept_len": 5.436,
+      "pos_accept": [
+       0.966,
+       0.919,
+       0.888,
+       0.854,
+       0.809
+      ],
+      "rounds_per_s": 15.33
+     },
+     "prose": {
+      "tps": 40.66,
+      "accept_len": 2.523,
+      "pos_accept": [
+       0.658,
+       0.405,
+       0.241,
+       0.136,
+       0.083
+      ],
+      "rounds_per_s": 15.95
+     }
+    }
+   },
+   "pf18k": {
+    "tps_median": 1924.1,
+    "tps": [
+     1925.9,
+     1923.0,
+     1924.1
+    ],
+    "pt": 18457,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "pf137k": {
+    "tps_median": 1889.1,
+    "tps": [
+     1889.1,
+     1890.0,
+     1887.8
+    ],
+    "pt": 140458,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     2329,
+     5376,
+     5376,
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "c8": {
+    "total_tps_median": 169.28,
+    "total_tps": [
+     165.38,
+     169.28,
+     169.54
+    ],
+    "max_ttft": 0.884,
+    "min_stream_tps": 21.35
+   },
+   "c16": {
+    "total_tps_median": 174.0,
+    "total_tps": [
+     167.93,
+     174.53,
+     174.0
+    ],
+    "max_ttft": 1.199,
+    "min_stream_tps": 10.82
+   },
+   "needle137k": {
+    "cold": {
+     "ans": "AMBER-981064",
+     "want": "AMBER-981064",
+     "ok": true,
+     "pt": 140513,
+     "ttft": 74.409,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-981064",
+     "want": "AMBER-981064",
+     "ok": true,
+     "pt": 140513,
+     "ttft": 0.794,
+     "hits": 139776.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-984043",
+      "want": "VIOLET-984043",
+      "ok": true,
+      "pt": 140514,
+      "ttft": 0.761,
+      "hits": 139776.0
+     },
+     {
+      "ans": "COBALT-840225",
+      "want": "COBALT-840225",
+      "ok": true,
+      "pt": 140513,
+      "ttft": 0.744,
+      "hits": 139776.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle200k": {
+    "cold": {
+     "ans": "AMBER-107880",
+     "want": "AMBER-107880",
+     "ok": true,
+     "pt": 205668,
+     "ttft": 110.585,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-107880",
+     "want": "AMBER-107880",
+     "ok": true,
+     "pt": 205668,
+     "ttft": 1.196,
+     "hits": 204288.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-862533",
+      "want": "VIOLET-862533",
+      "ok": true,
+      "pt": 205669,
+      "ttft": 1.22,
+      "hits": 204288.0
+     },
+     {
+      "ans": "COBALT-796114",
+      "want": "COBALT-796114",
+      "ok": true,
+      "pt": 205668,
+      "ttft": 1.225,
+      "hits": 204288.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle261k": {
+    "cold": {
+     "ans": "AMBER-283777",
+     "want": "AMBER-283777",
+     "ok": true,
+     "pt": 261257,
+     "ttft": 142.365,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-283777",
+     "want": "AMBER-283777",
+     "ok": true,
+     "pt": 261257,
+     "ttft": 1.305,
+     "hits": 259840.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-639949",
+      "want": "VIOLET-639949",
+      "ok": true,
+      "pt": 261258,
+      "ttft": 1.321,
+      "hits": 259840.0
+     },
+     {
+      "ans": "COBALT-109132",
+      "want": "COBALT-109132",
+      "ok": true,
+      "pt": 261257,
+      "ttft": 1.3,
+      "hits": 259840.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "ledger": {
+    "rows": [
+     {
+      "cold": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27190,
+       "ttft": 14.164,
+       "hits": 0.0
+      },
+      "warm": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27190,
+       "ttft": 0.347,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27190,
+       "ttft": 0.353,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27190,
+       "ttft": 0.365,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27190,
+       "ttft": 0.365,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27190,
+       "ttft": 0.352,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     }
+    ],
+    "ok": true
+   },
+   "appendonly": {
+    "rows": [
+     {
+      "ok": true,
+      "hits": 0.0,
+      "pt": 8761
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8811
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8861
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8911
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8961
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9011
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9061
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9111
+     }
+    ],
+    "ok": true
+   },
+   "diverge": {
+    "rows": [
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19674,
+      "ttft": 10.177,
+      "hits": 0.0
+     },
+     {
+      "ans": "REEF-9032",
+      "want": "REEF-9032",
+      "ok": true,
+      "pt": 19674,
+      "ttft": 1.018,
+      "hits": 17920.0
+     },
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19674,
+      "ttft": 1.023,
+      "hits": 17920.0
+     }
+    ],
+    "ok": true
+   },
+   "eviction": {
+    "first": {
+     "ans": "AMBER-939130",
+     "want": "AMBER-939130",
+     "ok": true,
+     "pt": 140511,
+     "ttft": 74.505,
+     "hits": 0.0
+    },
+    "resumed": {
+     "ans": "AMBER-939130",
+     "want": "AMBER-939130",
+     "ok": true,
+     "pt": 140511,
+     "ttft": 74.939,
+     "hits": 0.0
+    },
+    "evicted": true,
+    "ok": true
+   },
+   "tools": {
+    "rows": [
+     {
+      "ok": true,
+      "ans": "There are 37 units of part BRKT-100 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 40 units of part BRKT-101 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 43 units of part BRKT-102 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 46 units of part BRKT-103 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 49 units of part BRKT-104 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 52 units of part BRKT-105 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are **55 units** of part **BRKT-106** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 58 units of part BRKT-107 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are **61 units** of part **BRKT-108** currently in stock."
+     }
+    ],
+    "passed": 9,
+    "total": 9,
+    "ok": true
+   },
+   "stall30k": {
+    "prefill_pt": 29883,
+    "prefill_ttft": 27.33,
+    "worst_gap_s": 1.111,
+    "gaps": [
+     1.111,
+     1.111,
+     1.111,
+     1.111
+    ],
+    "chunks_per_s_during": [
+     3.18,
+     3.18,
+     3.18,
+     3.18
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "stall137k": {
+    "prefill_pt": 140452,
+    "prefill_ttft": 132.82,
+    "worst_gap_s": 1.25,
+    "gaps": [
+     1.25,
+     1.25,
+     1.25,
+     1.25
+    ],
+    "chunks_per_s_during": [
+     3.0,
+     3.0,
+     3.0,
+     3.0
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "ranks": {
+    "0": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 71.0,
+     "mem_avail_gib_min": 9.4,
+     "gpu_gib_max": 98.2
+    },
+    "1": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 73.0,
+     "mem_avail_gib_min": 11.7,
+     "gpu_gib_max": 98.2
+    },
+    "2": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 78.0,
+     "mem_avail_gib_min": 11.3,
+     "gpu_gib_max": 98.2
+    },
+    "3": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 71.0,
+     "mem_avail_gib_min": 11.4,
+     "gpu_gib_max": 98.2
+    }
+   }
+  },
+  "c28_prob": {
+   "complete": true,
+   "errors": {},
+   "unclean_sections": [],
+   "preemptions": 0.0,
+   "qc": {
+    "passed": 15,
+    "total": 16,
+    "failed": [
+     "math_03"
+    ]
+   },
+   "kv_tokens": 971884,
+   "kv_block_sizes": [
+    [
+     "(1792, 1792, 1792, 1792, 1792, 16, 1792)",
+     ""
+    ]
+   ],
+   "c1_t0": {
+    "mean_tps": 68.15,
+    "categories": {
+     "code": {
+      "tps": 71.19,
+      "accept_len": 4.527,
+      "pos_accept": [
+       0.903,
+       0.807,
+       0.707,
+       0.601,
+       0.51
+      ],
+      "rounds_per_s": 15.66
+     },
+     "json": {
+      "tps": 75.51,
+      "accept_len": 4.793,
+      "pos_accept": [
+       0.903,
+       0.819,
+       0.741,
+       0.688,
+       0.64
+      ],
+      "rounds_per_s": 15.78
+     },
+     "math": {
+      "tps": 83.56,
+      "accept_len": 5.47,
+      "pos_accept": [
+       0.963,
+       0.918,
+       0.89,
+       0.867,
+       0.833
+      ],
+      "rounds_per_s": 15.29
+     },
+     "prose": {
+      "tps": 42.36,
+      "accept_len": 2.633,
+      "pos_accept": [
+       0.678,
+       0.427,
+       0.262,
+       0.166,
+       0.099
+      ],
+      "rounds_per_s": 15.96
+     }
+    }
+   },
+   "c1_t07": {
+    "mean_tps": 68.13,
+    "categories": {
+     "code": {
+      "tps": 70.04,
+      "accept_len": 4.462,
+      "pos_accept": [
+       0.891,
+       0.792,
+       0.689,
+       0.589,
+       0.501
+      ],
+      "rounds_per_s": 15.63
+     },
+     "json": {
+      "tps": 75.89,
+      "accept_len": 4.818,
+      "pos_accept": [
+       0.912,
+       0.828,
+       0.749,
+       0.691,
+       0.637
+      ],
+      "rounds_per_s": 15.76
+     },
+     "math": {
+      "tps": 83.83,
+      "accept_len": 5.472,
+      "pos_accept": [
+       0.965,
+       0.929,
+       0.9,
+       0.86,
+       0.817
+      ],
+      "rounds_per_s": 15.31
+     },
+     "prose": {
+      "tps": 42.76,
+      "accept_len": 2.654,
+      "pos_accept": [
+       0.689,
+       0.429,
+       0.264,
+       0.165,
+       0.107
+      ],
+      "rounds_per_s": 15.88
+     }
+    }
+   },
+   "pf18k": {
+    "tps_median": 1926.1,
+    "tps": [
+     1926.1,
+     1928.9,
+     1924.8
+    ],
+    "pt": 18453,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "pf137k": {
+    "tps_median": 1886.5,
+    "tps": [
+     1888.7,
+     1886.5,
+     1886.4
+    ],
+    "pt": 140454,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     2325,
+     5376,
+     5376,
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "c8": {
+    "total_tps_median": 164.56,
+    "total_tps": [
+     160.89,
+     164.56,
+     168.94
+    ],
+    "max_ttft": 0.744,
+    "min_stream_tps": 20.88
+   },
+   "c16": {
+    "total_tps_median": 169.8,
+    "total_tps": [
+     166.96,
+     169.8,
+     171.01
+    ],
+    "max_ttft": 1.039,
+    "min_stream_tps": 10.71
+   },
+   "needle137k": {
+    "cold": {
+     "ans": "AMBER-381551",
+     "want": "AMBER-381551",
+     "ok": true,
+     "pt": 140509,
+     "ttft": 74.395,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-381551",
+     "want": "AMBER-381551",
+     "ok": true,
+     "pt": 140509,
+     "ttft": 0.759,
+     "hits": 139776.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-333991",
+      "want": "VIOLET-333991",
+      "ok": true,
+      "pt": 140510,
+      "ttft": 0.697,
+      "hits": 139776.0
+     },
+     {
+      "ans": "COBALT-805542",
+      "want": "COBALT-805542",
+      "ok": true,
+      "pt": 140509,
+      "ttft": 0.792,
+      "hits": 139776.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle200k": {
+    "cold": {
+     "ans": "AMBER-962257",
+     "want": "AMBER-962257",
+     "ok": true,
+     "pt": 205664,
+     "ttft": 110.755,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-962257",
+     "want": "AMBER-962257",
+     "ok": true,
+     "pt": 205664,
+     "ttft": 1.225,
+     "hits": 204288.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-869306",
+      "want": "VIOLET-869306",
+      "ok": true,
+      "pt": 205665,
+      "ttft": 1.197,
+      "hits": 204288.0
+     },
+     {
+      "ans": "COBALT-245607",
+      "want": "COBALT-245607",
+      "ok": true,
+      "pt": 205664,
+      "ttft": 1.178,
+      "hits": 204288.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle261k": {
+    "cold": {
+     "ans": "AMBER-491416",
+     "want": "AMBER-491416",
+     "ok": true,
+     "pt": 261253,
+     "ttft": 142.738,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-491416",
+     "want": "AMBER-491416",
+     "ok": true,
+     "pt": 261253,
+     "ttft": 1.312,
+     "hits": 259840.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-756046",
+      "want": "VIOLET-756046",
+      "ok": true,
+      "pt": 261254,
+      "ttft": 1.327,
+      "hits": 259840.0
+     },
+     {
+      "ans": "COBALT-854475",
+      "want": "COBALT-854475",
+      "ok": true,
+      "pt": 261253,
+      "ttft": 1.271,
+      "hits": 259840.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "ledger": {
+    "rows": [
+     {
+      "cold": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27164,
+       "ttft": 14.151,
+       "hits": 0.0
+      },
+      "warm": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27164,
+       "ttft": 0.334,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27164,
+       "ttft": 0.355,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27164,
+       "ttft": 0.333,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27164,
+       "ttft": 0.339,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27164,
+       "ttft": 0.349,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     }
+    ],
+    "ok": true
+   },
+   "appendonly": {
+    "rows": [
+     {
+      "ok": true,
+      "hits": 0.0,
+      "pt": 8757
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8807
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8857
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8907
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8957
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9007
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9057
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9107
+     }
+    ],
+    "ok": true
+   },
+   "diverge": {
+    "rows": [
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19670,
+      "ttft": 10.19,
+      "hits": 0.0
+     },
+     {
+      "ans": "REEF-9032",
+      "want": "REEF-9032",
+      "ok": true,
+      "pt": 19670,
+      "ttft": 1.019,
+      "hits": 17920.0
+     },
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19670,
+      "ttft": 1.019,
+      "hits": 17920.0
+     }
+    ],
+    "ok": true
+   },
+   "eviction": {
+    "first": {
+     "ans": "AMBER-673617",
+     "want": "AMBER-673617",
+     "ok": true,
+     "pt": 140507,
+     "ttft": 74.49,
+     "hits": 0.0
+    },
+    "resumed": {
+     "ans": "AMBER-673617",
+     "want": "AMBER-673617",
+     "ok": true,
+     "pt": 140507,
+     "ttft": 74.587,
+     "hits": 0.0
+    },
+    "evicted": true,
+    "ok": true
+   },
+   "tools": {
+    "rows": [
+     {
+      "ok": true,
+      "ans": "There are **37 units** of part **BRKT-100** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 40 units of part BRKT-101 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 43 units of part BRKT-102 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 46 units of part BRKT-103 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are **49 units** of part **BRKT-104** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 52 units of part BRKT-105 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 55 units of part BRKT-106 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 58 units of part BRKT-107 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 61 units of part BRKT-108 in stock."
+     }
+    ],
+    "passed": 9,
+    "total": 9,
+    "ok": true
+   },
+   "stall30k": {
+    "prefill_pt": 29879,
+    "prefill_ttft": 27.35,
+    "worst_gap_s": 1.115,
+    "gaps": [
+     1.115,
+     1.115,
+     1.115,
+     1.114
+    ],
+    "chunks_per_s_during": [
+     3.18,
+     3.18,
+     3.18,
+     3.18
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "stall137k": {
+    "prefill_pt": 140448,
+    "prefill_ttft": 133.11,
+    "worst_gap_s": 1.337,
+    "gaps": [
+     1.247,
+     1.247,
+     1.337,
+     1.247
+    ],
+    "chunks_per_s_during": [
+     2.97,
+     2.97,
+     2.96,
+     2.97
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "ranks": {
+    "0": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 75.0,
+     "mem_avail_gib_min": 9.9,
+     "gpu_gib_max": 98.1
+    },
+    "1": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 76.0,
+     "mem_avail_gib_min": 11.4,
+     "gpu_gib_max": 98.1
+    },
+    "2": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 76.0,
+     "mem_avail_gib_min": 12.0,
+     "gpu_gib_max": 98.1
+    },
+    "3": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 72.0,
+     "mem_avail_gib_min": 11.6,
+     "gpu_gib_max": 98.1
+    }
+   }
+  },
+  "c28_a2": {
+   "complete": true,
+   "errors": {},
+   "unclean_sections": [],
+   "preemptions": 0.0,
+   "qc": {
+    "passed": 15,
+    "total": 16,
+    "failed": [
+     "math_03"
+    ]
+   },
+   "kv_tokens": 991406,
+   "kv_block_sizes": [
+    [
+     "(1792, 1792, 1792, 1792, 1792, 16, 1792)",
+     ""
+    ]
+   ],
+   "c1_t0": {
+    "mean_tps": 68.26,
+    "categories": {
+     "code": {
+      "tps": 71.08,
+      "accept_len": 4.529,
+      "pos_accept": [
+       0.92,
+       0.807,
+       0.692,
+       0.602,
+       0.507
+      ],
+      "rounds_per_s": 15.71
+     },
+     "json": {
+      "tps": 76.29,
+      "accept_len": 4.83,
+      "pos_accept": [
+       0.91,
+       0.821,
+       0.755,
+       0.697,
+       0.648
+      ],
+      "rounds_per_s": 15.81
+     },
+     "math": {
+      "tps": 83.63,
+      "accept_len": 5.439,
+      "pos_accept": [
+       0.965,
+       0.931,
+       0.888,
+       0.846,
+       0.809
+      ],
+      "rounds_per_s": 15.36
+     },
+     "prose": {
+      "tps": 42.03,
+      "accept_len": 2.62,
+      "pos_accept": [
+       0.686,
+       0.418,
+       0.255,
+       0.159,
+       0.101
+      ],
+      "rounds_per_s": 15.94
+     }
+    }
+   },
+   "c1_t07": {
+    "mean_tps": 67.74,
+    "categories": {
+     "code": {
+      "tps": 70.46,
+      "accept_len": 4.51,
+      "pos_accept": [
+       0.902,
+       0.797,
+       0.701,
+       0.595,
+       0.515
+      ],
+      "rounds_per_s": 15.63
+     },
+     "json": {
+      "tps": 75.03,
+      "accept_len": 4.762,
+      "pos_accept": [
+       0.911,
+       0.816,
+       0.736,
+       0.678,
+       0.62
+      ],
+      "rounds_per_s": 15.75
+     },
+     "math": {
+      "tps": 82.95,
+      "accept_len": 5.425,
+      "pos_accept": [
+       0.959,
+       0.929,
+       0.884,
+       0.845,
+       0.807
+      ],
+      "rounds_per_s": 15.29
+     },
+     "prose": {
+      "tps": 42.5,
+      "accept_len": 2.621,
+      "pos_accept": [
+       0.682,
+       0.426,
+       0.254,
+       0.156,
+       0.104
+      ],
+      "rounds_per_s": 15.88
+     }
+    }
+   },
+   "pf18k": {
+    "tps_median": 1917.2,
+    "tps": [
+     1918.6,
+     1917.2,
+     1916.9
+    ],
+    "pt": 18454,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "pf137k": {
+    "tps_median": 1882.3,
+    "tps": [
+     1882.3,
+     1881.7,
+     1884.0
+    ],
+    "pt": 140455,
+    "max_chunk": 5376,
+    "chunks_first_trial": [
+     2326,
+     5376,
+     5376,
+     5376,
+     5376,
+     5376
+    ],
+    "cold_hits": 0.0
+   },
+   "c8": {
+    "total_tps_median": 166.48,
+    "total_tps": [
+     166.48,
+     159.38,
+     167.53
+    ],
+    "max_ttft": 1.254,
+    "min_stream_tps": 20.33
+   },
+   "c16": {
+    "total_tps_median": 169.26,
+    "total_tps": [
+     169.26,
+     169.23,
+     170.84
+    ],
+    "max_ttft": 0.966,
+    "min_stream_tps": 10.77
+   },
+   "needle137k": {
+    "cold": {
+     "ans": "AMBER-671204",
+     "want": "AMBER-671204",
+     "ok": true,
+     "pt": 140510,
+     "ttft": 74.701,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-671204",
+     "want": "AMBER-671204",
+     "ok": true,
+     "pt": 140510,
+     "ttft": 0.694,
+     "hits": 139776.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-125386",
+      "want": "VIOLET-125386",
+      "ok": true,
+      "pt": 140511,
+      "ttft": 0.781,
+      "hits": 139776.0
+     },
+     {
+      "ans": "COBALT-200646",
+      "want": "COBALT-200646",
+      "ok": true,
+      "pt": 140510,
+      "ttft": 0.722,
+      "hits": 139776.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle200k": {
+    "cold": {
+     "ans": "AMBER-621028",
+     "want": "AMBER-621028",
+     "ok": true,
+     "pt": 205665,
+     "ttft": 110.934,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-621028",
+     "want": "AMBER-621028",
+     "ok": true,
+     "pt": 205665,
+     "ttft": 1.167,
+     "hits": 204288.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-438939",
+      "want": "VIOLET-438939",
+      "ok": true,
+      "pt": 205666,
+      "ttft": 1.213,
+      "hits": 204288.0
+     },
+     {
+      "ans": "COBALT-748942",
+      "want": "COBALT-748942",
+      "ok": true,
+      "pt": 205665,
+      "ttft": 1.128,
+      "hits": 204288.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "needle261k": {
+    "cold": {
+     "ans": "AMBER-198719",
+     "want": "AMBER-198719",
+     "ok": true,
+     "pt": 261254,
+     "ttft": 142.895,
+     "hits": 0.0
+    },
+    "warm_same": {
+     "ans": "AMBER-198719",
+     "want": "AMBER-198719",
+     "ok": true,
+     "pt": 261254,
+     "ttft": 1.333,
+     "hits": 259840.0
+    },
+    "warm_other": [
+     {
+      "ans": "VIOLET-267900",
+      "want": "VIOLET-267900",
+      "ok": true,
+      "pt": 261255,
+      "ttft": 1.27,
+      "hits": 259840.0
+     },
+     {
+      "ans": "COBALT-958717",
+      "want": "COBALT-958717",
+      "ok": true,
+      "pt": 261254,
+      "ttft": 1.293,
+      "hits": 259840.0
+     }
+    ],
+    "exact_match": true,
+    "ok": true
+   },
+   "ledger": {
+    "rows": [
+     {
+      "cold": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27195,
+       "ttft": 14.182,
+       "hits": 0.0
+      },
+      "warm": {
+       "ans": "Kestrel",
+       "want": "Kestrel",
+       "ok": true,
+       "pt": 27195,
+       "ttft": 0.352,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27195,
+       "ttft": 0.342,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Juniper",
+       "want": "Juniper",
+       "ok": true,
+       "pt": 27195,
+       "ttft": 0.365,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     },
+     {
+      "cold": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27195,
+       "ttft": 0.342,
+       "hits": 26880.0
+      },
+      "warm": {
+       "ans": "Mallow",
+       "want": "Mallow",
+       "ok": true,
+       "pt": 27195,
+       "ttft": 0.351,
+       "hits": 26880.0
+      },
+      "exact_match": true
+     }
+    ],
+    "ok": true
+   },
+   "appendonly": {
+    "rows": [
+     {
+      "ok": true,
+      "hits": 0.0,
+      "pt": 8758
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8808
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8858
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8908
+     },
+     {
+      "ok": true,
+      "hits": 7168.0,
+      "pt": 8958
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9008
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9058
+     },
+     {
+      "ok": true,
+      "hits": 8960.0,
+      "pt": 9108
+     }
+    ],
+    "ok": true
+   },
+   "diverge": {
+    "rows": [
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19671,
+      "ttft": 10.212,
+      "hits": 0.0
+     },
+     {
+      "ans": "REEF-9032",
+      "want": "REEF-9032",
+      "ok": true,
+      "pt": 19671,
+      "ttft": 1.025,
+      "hits": 17920.0
+     },
+     {
+      "ans": "PINE-4471",
+      "want": "PINE-4471",
+      "ok": true,
+      "pt": 19671,
+      "ttft": 1.024,
+      "hits": 17920.0
+     }
+    ],
+    "ok": true
+   },
+   "eviction": {
+    "first": {
+     "ans": "AMBER-357630",
+     "want": "AMBER-357630",
+     "ok": true,
+     "pt": 140508,
+     "ttft": 74.765,
+     "hits": 0.0
+    },
+    "resumed": {
+     "ans": "AMBER-357630",
+     "want": "AMBER-357630",
+     "ok": true,
+     "pt": 140508,
+     "ttft": 74.845,
+     "hits": 0.0
+    },
+    "evicted": true,
+    "ok": true
+   },
+   "tools": {
+    "rows": [
+     {
+      "ok": true,
+      "ans": "There are **37 units** of part **BRKT-100** in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 40 units of part BRKT-101 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 43 units of part BRKT-102 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 46 units of part BRKT-103 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 49 units of part BRKT-104 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 52 units of part BRKT-105 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are **55 units** of part **BRKT-106** currently in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 58 units of part BRKT-107 in stock."
+     },
+     {
+      "ok": true,
+      "ans": "There are 61 units of part BRKT-108 in stock."
+     }
+    ],
+    "passed": 9,
+    "total": 9,
+    "ok": true
+   },
+   "stall30k": {
+    "prefill_pt": 29880,
+    "prefill_ttft": 27.17,
+    "worst_gap_s": 1.116,
+    "gaps": [
+     1.116,
+     1.116,
+     1.116,
+     1.116
+    ],
+    "chunks_per_s_during": [
+     3.13,
+     3.13,
+     3.13,
+     3.13
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "stall137k": {
+    "prefill_pt": 140449,
+    "prefill_ttft": 133.17,
+    "worst_gap_s": 1.36,
+    "gaps": [
+     1.247,
+     1.247,
+     1.36,
+     1.247
+    ],
+    "chunks_per_s_during": [
+     2.97,
+     2.97,
+     2.95,
+     2.97
+    ],
+    "streams_covered_prefill": true,
+    "max_chunk": 1792
+   },
+   "ranks": {
+    "0": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 76.0,
+     "mem_avail_gib_min": 9.7,
+     "gpu_gib_max": 98.3
+    },
+    "1": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 76.0,
+     "mem_avail_gib_min": 10.6,
+     "gpu_gib_max": 98.3
+    },
+    "2": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 79.0,
+     "mem_avail_gib_min": 11.3,
+     "gpu_gib_max": 98.3
+    },
+    "3": {
+     "sm_mhz_busy_median": 2184.0,
+     "temp_c_max": 73.0,
+     "mem_avail_gib_min": 11.0,
+     "gpu_gib_max": 98.3
+    }
+   }
+  }
+ },
+ "control_mean": {
+  "c1_t0": 68.25,
+  "c1_t07": 67.59,
+  "pf18k": 1920.05,
+  "pf137k": 1883.55,
+  "c8": 160.88,
+  "c16": 168.04
+ },
+ "aa_spread_pct": {
+  "c1_t0": 0.04,
+  "c1_t07": 0.46,
+  "pf18k": 0.3,
+  "pf137k": 0.13,
+  "c8": 6.97,
+  "c16": 1.45
+ },
+ "vs_control_pct": {
+  "c28_b7168": {
+   "c1_t0": 0.7,
+   "c1_t07": 0.92,
+   "pf18k": -1.18,
+   "pf137k": -1.42,
+   "c8": 3.14,
+   "c16": 4.15
+  },
+  "c28_csa128": {
+   "c1_t0": 2.18,
+   "c1_t07": 0.39,
+   "pf18k": 0.21,
+   "pf137k": 0.29,
+   "c8": 5.22,
+   "c16": 3.55
+  },
+  "c28_prob": {
+   "c1_t0": -0.14,
+   "c1_t07": 0.81,
+   "pf18k": 0.32,
+   "pf137k": 0.16,
+   "c8": 2.29,
+   "c16": 1.05
+  }
+ },
+ "verdicts": {
+  "c28_b7168": "reject: cold prefill -1.4% (gate +5%); 1 of 3 ledger lookups changed answer on repeat",
+  "c28_csa128": "reject: cold prefill +0.3% (gate +5%)",
+  "c28_prob": "reject: seeded temp 0.7 mean +0.8% (gate +4%)"
+ },
+ "targets": {
+  "cold_prefill_2000": "not met",
+  "c1_75": "not met"
+ },
+ "recovery": {
+  "restored_at_pt": "2026-12-27 14:27:56",
+  "original_containers": true,
+  "alias_smoke": true,
+  "runner_result": "success"
+ }
+}
