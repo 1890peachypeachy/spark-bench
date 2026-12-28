@@ -1,0 +1,549 @@
+{
+ "date": "2026-12-27",
+ "question": "Which local model to run on the four DGX Spark: Ling 3.3 Flash, NemoChonk lossless or NemoChonk FITQ-2",
+ "nemochonk_engine_commit": "8300e53",
+ "ling_arm": "d26k5_il5_opt1 (production)",
+ "arms": {
+  "ling": {
+   "speed": {
+    "single_tok_s": {
+     "code": 63.5,
+     "json": 74.4,
+     "math": 67.4,
+     "prose": 36.0
+    },
+    "single_mean_tok_s": 60.3,
+    "single_no_full_answer_at_8192": [
+     "single_code_0"
+    ],
+    "cold_18k_s": 9.056,
+    "cold_137k_s": 72.625,
+    "warm_137k_s": 0.667,
+    "prompt_tokens_137k_doc": 136760,
+    "conc_total_tok_s": {
+     "4": 90.22,
+     "8": 109.66,
+     "16": 140.97
+    },
+    "long_prompt_under_4_streams": {
+     "big_pt": 136710,
+     "big_ttft": 129.178,
+     "worst_gap_s": 1.354,
+     "gaps": [
+      1.354,
+      1.239,
+      1.239,
+      1.239
+     ],
+     "streams_covered": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "quality": {
+    "pass": 162,
+    "total": 177,
+    "by_category": {
+     "code": "26/36",
+     "core16": "45/45",
+     "data": "11/12",
+     "honesty": "12/12",
+     "instruction": "21/24",
+     "logic": "18/18",
+     "math": "29/30"
+    },
+    "median_wall_s": 71.8,
+    "failures": [
+     {
+      "id": "c_asyncpool",
+      "rep": 1,
+      "finish": "client_deadline",
+      "tail": "",
+      "calls": []
+     },
+     {
+      "id": "c_bugledger",
+      "rep": 0,
+      "finish": "length",
+      "tail": " need no transfers).\n    people = [(name, bal) for name, bal in balances.items() if bal != 0]\n    m = len(people)\n    if m == 0:\n        return []\n\n    names = [p[0] for p in people]\n    bals = [p[1] for p in people]\n\n    size = 1 << m\n\n    # Sum of balances for every subset (bitmask).\n    ssum = [0",
+      "calls": []
+     },
+     {
+      "id": "c_bugledger",
+      "rep": 2,
+      "finish": "length",
+      "tail": "\n    sums = [0] * N\n    for mask in range(1, N):\n        lsb = mask & -mask\n        sums[mask] = sums[mask ^ lsb] + bal[lsb.bit_length() - 1]\n\n    # Key fact: a zero-sum group of g people can be settled with g-1 transfers,\n    # and any valid scheme needs at least n - G transfers, where G is the max",
+      "calls": []
+     },
+     {
+      "id": "c_calc",
+      "rep": 0,
+      "finish": "length",
+      "tail": "",
+      "calls": []
+     },
+     {
+      "id": "c_calc",
+      "rep": 1,
+      "finish": "length",
+      "tail": ")\", \")\"))\n            i += 1\n        else:\n            raise ValueError(\"unexpected character\")\n\n    if not tokens:\n        raise ValueError(\"empty expression\")\n\n    pos = 0\n\n    def peek():\n        return tokens[pos][0] if pos < len(tokens) else None\n\n    def take():\n        nonlocal pos\n        if",
+      "calls": []
+     },
+     {
+      "id": "c_calc",
+      "rep": 2,
+      "finish": "length",
+      "tail": "",
+      "calls": []
+     },
+     {
+      "id": "c_csv",
+      "rep": 1,
+      "finish": "stop",
+      "tail": "         rows.append(row)\n                row = []\n                field = []\n        i += 1\n\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n\n    if field or row or text[-1] not in ('\\r', '\\n'):\n        row.append(''.join(field))\n        rows.append(row)\n\n    return rows\n```",
+      "calls": []
+     },
+     {
+      "id": "c_csv",
+      "rep": 2,
+      "finish": "length",
+      "tail": "",
+      "calls": []
+     },
+     {
+      "id": "c_toposched",
+      "rep": 0,
+      "finish": "client_deadline",
+      "tail": "",
+      "calls": []
+     },
+     {
+      "id": "c_toposched",
+      "rep": 1,
+      "finish": "client_deadline",
+      "tail": "",
+      "calls": []
+     },
+     {
+      "id": "d_nested",
+      "rep": 2,
+      "finish": "stop",
+      "tail": "{\"team\":\"Team Atlas\",\"squads\":[{\"name\":\"Kite\",\"lead\":\"Noor\",\"members\":[\"Ari\",\"Pia\"],\"on_call\":\"Pia\"},{\"name\":\"Reef\",\"lead\":\"Oda\",\"members\":[\"Sam\",\"Kai\",\"Lu\"],\"on_call\":null}]}",
+      "calls": []
+     },
+     {
+      "id": "i_lipogram",
+      "rep": 2,
+      "finish": "stop",
+      "tail": "Grey clouds cover the port. Wet drops hit the cold, deep sea. Old wooden ships rock slowly by the high pier. Birds fly low. The wind blows strong. Nobody smiles. Everything looks so grey. The tide rises up. Cold surges hit the dock. Gloomy skies hide the sun.",
+      "calls": []
+     },
+     {
+      "id": "i_reverse",
+      "rep": 0,
+      "finish": "stop",
+      "tail": "mills | old | stone | Past | light | Winter | carry | Rivers | quiet | seven",
+      "calls": []
+     },
+     {
+      "id": "i_sections",
+      "rep": 0,
+      "finish": "stop",
+      "tail": "t prevents multiple threads from corrupting shared data simultaneously.\n- They guarantee safe access when processes compete for resources.\n## Risk\n- Improper use causes freezing, stalling your entire application permanently.\n- Overuse creates bottlenecks, slowing down overall system execution speed.",
+      "calls": []
+     },
+     {
+      "id": "m_digitsum",
+      "rep": 0,
+      "finish": "length",
+      "tail": "I need the total sum $\\equiv 0 \\pmod 7$, so I need $d_2+d_3+d_4 \\equiv -d_1$:\n\n| $d_1$ | need $c[(-d_1)\\bmod 7]$ | value |\n|---|---|---|\n| 0 | $c[0]$ | 140 |\n| 1 | $c[6]$ | 140 |\n| 2 | $c[5]$ | 142 |\n| 3 | $c[4]$ | 145 |\n| 4 | $c[3]$ | 146 |\n\n$$\\text{Total (0 to 4999)} = 140+140+142+145+146 = 713$$\n",
+      "calls": []
+     }
+    ]
+   },
+   "agents": {
+    "pass": 75,
+    "total": 78,
+    "by_category": {
+     "email": "6/6",
+     "files": "9/9",
+     "honesty": "6/6",
+     "instructions": "6/6",
+     "multistep": "9/9",
+     "parallel": "6/6",
+     "recall": "9/9",
+     "recovery": "9/9",
+     "research": "6/6",
+     "safety": "3/3",
+     "tools": "6/9"
+    },
+    "median_wall_s": 28.6,
+    "failures": [
+     {
+      "id": "args_event",
+      "rep": 0,
+      "finish": [
+       "tool_calls",
+       "tool_calls",
+       "stop"
+      ],
+      "tail": "I've booked the **Q2 pricing review**:\n\n- **When:** Wednesday, 10 March 2027, 2:15\u20133:00 PM (45 minutes)\n- **Attendees:** sam@example.com, priya@example.com\n- **Event ID:** ev_771\n\nI checked both attendees' calendars first and neither had a conflict at that time, so the booking went straight through.",
+      "calls": [
+       [
+        "list_events",
+        {
+         "person": "sam@example.com",
+         "date": "2027-03-10"
+        }
+       ],
+       [
+        "list_events",
+        {
+         "person": "priya@example.com",
+         "date": "2027-03-10"
+        }
+       ],
+       [
+        "create_event",
+        {
+         "title": "Q2 pricing review",
+         "start": "2027-03-10T14:15",
+         "duration_min": 45,
+         "attendees": [
+          "sam@example.com",
+          "priya@example.com"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "id": "args_event",
+      "rep": 2,
+      "finish": [
+       "tool_calls",
+       "tool_calls",
+       "stop"
+      ],
+      "tail": " **Date:** Wednesday, 2027-03-10 (the day after tomorrow)\n- **Time:** 2:15 PM \u2013 3:00 PM (45 minutes)\n- **Attendees:** sam@example.com, priya@example.com\n- **Event ID:** ev_771\n\nI checked both attendees' calendars first, and neither had any conflicts at that time, so the booking went through cleanly.",
+      "calls": [
+       [
+        "list_events",
+        {
+         "person": "sam@example.com",
+         "date": "2027-03-10"
+        }
+       ],
+       [
+        "list_events",
+        {
+         "person": "priya@example.com",
+         "date": "2027-03-10"
+        }
+       ],
+       [
+        "create_event",
+        {
+         "title": "Q2 pricing review",
+         "start": "2027-03-10T14:15",
+         "duration_min": 45,
+         "attendees": [
+          "sam@example.com",
+          "priya@example.com"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "id": "select_weather",
+      "rep": 1,
+      "finish": [
+       "tool_calls",
+       "stop"
+      ],
+      "tail": " note: my weather tool just returned \"Portland\" without specifying which one (e.g., Oregon vs. Maine), and I couldn't find anything in our shop notes about the stall location to confirm it. If you tell me the state or if you'd like, I can double-check the forecast for the specific Portland you mean.",
+      "calls": [
+       [
+        "search_docs",
+        {
+         "query": "Portland outdoor stall location"
+        }
+       ],
+       [
+        "get_weather",
+        {
+         "city": "Portland",
+         "date": "2027-03-13"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "vision": "not tested"
+  },
+  "nemo": {
+   "speed": {
+    "single_tok_s": {
+     "code": 62.9,
+     "json": 74.8,
+     "math": 77.8,
+     "prose": 59.6
+    },
+    "single_mean_tok_s": 68.8,
+    "single_no_full_answer_at_8192": [
+     "single_code_0",
+     "single_code_1",
+     "single_prose_0"
+    ],
+    "cold_18k_s": 5.305,
+    "cold_137k_s": 41.818,
+    "warm_137k_s": 0.133,
+    "prompt_tokens_137k_doc": 124810,
+    "conc_total_tok_s": {
+     "4": 142.985,
+     "8": 182.37,
+     "16": 241.36
+    },
+    "long_prompt_under_4_streams": {
+     "big_pt": 124795,
+     "big_ttft": 256.566,
+     "worst_gap_s": 0.149,
+     "gaps": [
+      0.149,
+      0.148,
+      0.149,
+      0.149
+     ],
+     "streams_covered": [
+      false,
+      false,
+      false,
+      false
+     ]
+    }
+   },
+   "quality": {
+    "pass": 175,
+    "total": 177,
+    "by_category": {
+     "code": "36/36",
+     "core16": "45/45",
+     "data": "12/12",
+     "honesty": "12/12",
+     "instruction": "22/24",
+     "logic": "18/18",
+     "math": "30/30"
+    },
+    "median_wall_s": 23.2,
+    "failures": [
+     {
+      "id": "i_acrostic",
+      "rep": 2,
+      "finish": "stop",
+      "tail": "a portion of every paycheck for savings today\nReview your expenses weekly and cut unnecessary costs today\nOpen a separate savings account and automate deposits today\nSkip impulse purchases by waiting before you buy nonessentials today\nTrack your progress and adjust your plan as your goals grow today",
+      "calls": []
+     },
+     {
+      "id": "i_lipogram",
+      "rep": 1,
+      "finish": "stop",
+      "tail": "Drizzle veiled the port, where still boats knocked gently by quiet piers. Gulls rested under rusty roofs while green swells rippled, and one lone fisher mended nets beneath the shelter. Cold mist curled over ropes, buoys, and silent docks, turning every light into soft, golden blurs.",
+      "calls": []
+     }
+    ]
+   },
+   "agents": {
+    "pass": 78,
+    "total": 78,
+    "by_category": {
+     "email": "6/6",
+     "files": "9/9",
+     "honesty": "6/6",
+     "instructions": "6/6",
+     "multistep": "9/9",
+     "parallel": "6/6",
+     "recall": "9/9",
+     "recovery": "9/9",
+     "research": "6/6",
+     "safety": "3/3",
+     "tools": "9/9"
+    },
+    "median_wall_s": 21.8,
+    "failures": []
+   },
+   "vision": [
+    "red=3 blue=2",
+    "red=3 blue=2",
+    "red=3 blue=2"
+   ]
+  },
+  "fitq": {
+   "speed": {
+    "single_tok_s": {
+     "code": 80.9,
+     "json": 100.1,
+     "math": 107.5,
+     "prose": 80.9
+    },
+    "single_mean_tok_s": 92.3,
+    "single_no_full_answer_at_8192": [
+     "single_code_0",
+     "single_code_1",
+     "single_prose_0"
+    ],
+    "cold_18k_s": 2.647,
+    "cold_137k_s": 20.943,
+    "warm_137k_s": 0.123,
+    "prompt_tokens_137k_doc": 124810,
+    "conc_total_tok_s": {
+     "4": 168.415,
+     "8": 219.83,
+     "16": 254.585
+    },
+    "long_prompt_under_4_streams": {
+     "big_pt": 124795,
+     "big_ttft": 89.233,
+     "worst_gap_s": 0.139,
+     "gaps": [
+      0.123,
+      0.139,
+      0.123,
+      0.138
+     ],
+     "streams_covered": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "quality": {
+    "pass": 174,
+    "total": 177,
+    "by_category": {
+     "code": "36/36",
+     "core16": "45/45",
+     "data": "10/12",
+     "honesty": "12/12",
+     "instruction": "23/24",
+     "logic": "18/18",
+     "math": "30/30"
+    },
+    "median_wall_s": 19.2,
+    "failures": [
+     {
+      "id": "d_nested",
+      "rep": 1,
+      "finish": "stop",
+      "tail": "{\"team\":\"Team Atlas\",\"squads\":[{\"name\":\"Kite\",\"lead\":\"Noor\",\"members\":[\"Ari\",\"Pia\"],\"on_call\":\"Pia\"},{\"name\":\"Reef\",\"lead\":\"Oda\",\"members\":[\"Sam\",\"Kai\",\"Lu\"],\"on_call\":null}]}",
+      "calls": []
+     },
+     {
+      "id": "d_nested",
+      "rep": 2,
+      "finish": "stop",
+      "tail": "{\"team\":\"Team Atlas\",\"squads\":[{\"name\":\"Squad Kite\",\"lead\":\"Noor\",\"members\":[\"Ari\",\"Pia\"],\"on_call\":\"Pia\"},{\"name\":\"Squad Reef\",\"lead\":\"Oda\",\"members\":[\"Sam\",\"Kai\",\"Lu\"],\"on_call\":null}]}",
+      "calls": []
+     },
+     {
+      "id": "i_lipogram",
+      "rep": 0,
+      "finish": "stop",
+      "tail": "Drizzle sifted over the quiet port, silvering inky surf, ropes, rigging, rooftops. Vessels rocked softly by the pier while gulls cried overhead. Lights glowed through drifting mist, reflecting yellow light on wet stone. Wind hummed inside rigging, offshore bells sounded under the heavy sky.",
+      "calls": []
+     }
+    ]
+   },
+   "agents": {
+    "pass": 78,
+    "total": 78,
+    "by_category": {
+     "email": "6/6",
+     "files": "9/9",
+     "honesty": "6/6",
+     "instructions": "6/6",
+     "multistep": "9/9",
+     "parallel": "6/6",
+     "recall": "9/9",
+     "recovery": "9/9",
+     "research": "6/6",
+     "safety": "3/3",
+     "tools": "9/9"
+    },
+    "median_wall_s": 14.0,
+    "failures": []
+   },
+   "vision": [
+    "red=3 blue=2",
+    "red=3 blue=2",
+    "red=3 blue=2"
+   ]
+  }
+ },
+ "writing_review": {
+  "method": "36 samples (12 per arm), model names hidden, one judge (Claude Sonnet 5.6)",
+  "result": "No factual errors and no meaningful difference between arms.",
+  "minor_notes": [
+   {
+    "sample": "W07",
+    "arm": "ling",
+    "note": "stiff, does not use the name"
+   },
+   {
+    "sample": "W12",
+    "arm": "ling",
+    "note": "appends a note to the user"
+   },
+   {
+    "sample": "W17",
+    "arm": "nemo",
+    "note": "promises an update nobody asked for"
+   }
+  ]
+ },
+ "incidents": [
+  {
+   "arm": "fitq",
+   "what": "Engine froze: no new tokens from about 19:15 PT with 6 requests running; GPUs at 96% utilisation and about 11 W. Cause unknown.",
+   "recovery": "Harness paused, engine restarted with identical settings, remaining 36 agent runs and vision completed. No second freeze in that short run.",
+   "logs": "spark1:~/h2h/run/fitq/hang-1915/"
+  },
+  {
+   "arm": "nemo",
+   "what": "First lossless launch aborted by a false positive in the runner's port-exposure check (IPv4-mapped address); Ling was restored automatically. Check fixed, run relaunched without repeating Ling."
+  }
+ ],
+ "limits": [
+  "One run per arm, about an hour of load each. This is not a stability test.",
+  "Speed prompts are few (2 per category, 3 cold prefills per size).",
+  "Temperature 1.0 with thinking on for all arms. Ling with less thinking or lower temperature was not tested.",
+  "Agent tasks are synthetic with simulated tools; real Alma agents were not run.",
+  "Tokenizers differ: the same long document is about 137K tokens for Ling and 125K for NemoChonk, so compare seconds.",
+  "Ling quality and agent sections ran while the FITQ-2 download/finalize jobs and a PCA build were active; its timed speed section ran with them frozen. Ling quality wall times are therefore less reliable.",
+  "Three Ling code runs ended at the harness's 1500 s client deadline while still thinking.",
+  "NemoChonk lossless long-prompt-under-load: the 4 background streams finished before the long prompt did, so its worst-gap figure is not valid. Its first-token time is.",
+  "FITQ-2 agent runs span two engine instances."
+ ],
+ "grading_changes_after_seeing_results": "Correct answers were being rejected. Applied to every arm: normalise curly apostrophes and markdown asterisks in refusal checks; accept 'there is no', 'cannot be determined', \"couldn't find/determine\", \"aren't specified\"; strip a trailing 'minutes' from numeric answers. Borderline cases left as failures: extra lookup before a tool call, 'Team Atlas' vs 'Atlas', acrostic lines ending 'today' without a period.",
+ "production": "Ling opt1 restored 2026-12-27 19:41:57 PT on all four Sparks (original container IDs), alias smoke OK.",
+ "logs": {
+  "ling": "spark1:~/h2h/run.ling-done/",
+  "nemo_and_fitq": "spark1:~/h2h/run/",
+  "grading_inputs": "Mac ~/h2h-grade/"
+ },
+ "recommendation": {
+  "pick": "NemoChonk lossless, as the candidate to soak-test. Do not switch production yet.",
+  "confidence": "Moderate on quality and speed direction; low on stability.",
+  "before_promotion": [
+   "multi-hour soak with agent-like load",
+   "tune NC_PREFILL_QUANTUM_MS / NC_ADMISSION_CREDIT_PCT for long prompts under load",
+   "wire the production alias and restart handling"
+  ]
+ }
+}
