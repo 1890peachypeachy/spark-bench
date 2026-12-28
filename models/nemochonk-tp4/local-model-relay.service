@@ -1,8 +1,9 @@
 [Unit]
-Description=Agents' local model endpoint: relay to NemoChonk, falling back to Ling
+Description=Agents' local model endpoint: relay to NemoChonk (local :8890), falling back to Ling (:8899)
 
 [Service]
 Environment=RELAY_BIND=100.99.120.29:8888
+Environment=RELAY_UPSTREAMS=127.0.0.1:8890,127.0.0.1:8899
 Environment=RELAY_SLOTS=8
 ExecStart=/usr/bin/python3 -B -u %h/nemochonk/relay.py
 Restart=always
