@@ -632,10 +632,11 @@ lane_model_id() { case "$1" in nemochonk-fitq) echo "spark-local" ;; ling33-tp4)
 # Standing configurations as of 2026-11-29: (1) TP4 GLM-5.3-Flash / other exclusive TP4 lanes (DeepSeek retired 2026-12-08);
 # (2) TP3 GLM + Imagination Studio on spark2 (glm53-tp3, spark1/3/4); (3) TP2 GLM + Studio (glm53-tf2, spark3+4;
 # spark2 + spark1 for Studio). The old "TP4 DeepSeek + ComfyUI co-tenant" config went with dsv41-tf4-ablit.
-ALL_LANE_IDS="comfy-engine nemochonk-fitq hy41-flash hy41-flash-tp2 ling33-tp4 glm54-vllm nemochonk-flash dsv41-1214 glm53-tessera glm53-tp3 glm53-tp4 glm53-vince glm53-tf2 glm53-gr8 inkling2-tp4 studio-12 studio-2"
+ALL_LANE_IDS="comfy-engine nemochonk-fitq ling33-tp4 dsv41-1214 inkling2-tp4 studio-12 studio-2"
 # RETIRED 2026-12-11 (Victor): weights removed. ling32-tp4 archived to spark-bench/archive/ling32-2026-12-11; kimi31-tessera and ernie55 weights gone.
 # RETIRED 2026-12-23 (Victor): ergo-tp4, ergo-vllm - weights and shards deleted, not archived.
-RETIRED_LANE_IDS="ling32-tp4 kimi31-tessera ernie55-tf4 ernie55-tp4 ergo-tp4 ergo-vllm"
+# RETIRED 2026-12-28 (Victor): glm54-vllm, hy41-flash, hy41-flash-tp2, nemochonk-flash, glm53-tessera, glm53-tp3, glm53-tp4, glm53-tp4-ablit, glm53-vince, glm53-tf2, glm53-gr8 - weights and Docker images deleted.
+RETIRED_LANE_IDS="ling32-tp4 kimi31-tessera ernie55-tf4 ernie55-tp4 ergo-tp4 ergo-vllm glm54-vllm hy41-flash hy41-flash-tp2 nemochonk-flash glm53-tessera glm53-tp3 glm53-tp4 glm53-tp4-ablit glm53-vince glm53-tf2 glm53-gr8"
 for _r in $RETIRED_LANE_IDS; do [[ "${2:-}" == "$_r" ]] && { echo "spark-lane: $_r is retired; see the RETIRED notes in spark-lane" >&2; exit 2; }; done
 
 # ── lane labels (display only; NOT identity) ─────────────────────────────────
