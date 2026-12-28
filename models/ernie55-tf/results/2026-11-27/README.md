@@ -1,6 +1,6 @@
 # ERNIE-5.5-Flash-Preview · TensorFold native TP4 · 4× DGX Spark: hill-climb, 2026-11-27
 
-Engine: fork `1890peachypeachy/TensorFold` `feat/ernie55` @ `0c09727` (Wave-4; on spark3 `bb1c1a0`), plus
+Engine: fork `1890peachypeachy/TensorFold` `feat/ernie55` @ `2e1ce55` (Wave-4; on spark3 `bb1c1a0`), plus
 experiment branch `exp/ernie55-cost-graph-knobs`. Every new knob is env-gated, so the default behaviour is unchanged.
 Harness: `scripts/bench/bench.py` from the ERNIE recipe repo (thinking on, T 0.6, top_p 0.95, 384-token replies,
 unique prompts; c = 1, 2, 4, 8, 16, two waves each). Plus `w3_bench.py` gates: 17×23, parallel tools, 66K needle,

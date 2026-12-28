@@ -21,4 +21,4 @@ Harness matters: `bench_sustained_decode.py` (1500 tok) reads ~32% below sparkDa
 Conclusion: TP4 is not slow. 2nd rail (roceP2p1s0f1, 10.74.0.x) is active and carries bytes but gives <=2% (noise).
 Kept: free, lower c8/c16 TTFT (single run). Open: c8-c16 ~10% under README; untested DSV41_ENGRAM_DRM_NODE.
 Revert: restore .env.tp4.bak-20261020-1rail on spark3 (IB_HCA/NCCL_IB_HCA/B12X_ROCE_HCA=rocep1s0f1, NCCL_IB_ADDR_RANGE=10.73.0.0/24).
-Also fixed 2026-10-20: TP3 start.sh rsync spark@spark@host (pushed to deepseek-v41-flash-tp3-recipe 3c4112d).
+Also fixed 2026-10-20: TP3 start.sh rsync spark@spark@host (pushed to deepseek-v41-flash-tp3-recipe 904d5f0).

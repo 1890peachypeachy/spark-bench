@@ -26,7 +26,7 @@ The lane we are about to park (`dsv41-tp4`) is what serves the *assistant itself
 | endpoint | `http://100.99.120.29:8000/v1`, model `deepseek-v4.1-flash`, ctx 1048576 |
 | containers | `dsv41-head` (spark3), `dsv41-worker` (spark1/2/4) |
 | image | `dsv41-4x-spark:canary-roce` |
-| deployed kit | `/home/spark3/dsv41-4x` @ `363b852` (= our fork `origin/main`) |
+| deployed kit | `/home/spark3/dsv41-4x` @ `f409110` (= our fork `origin/main`) |
 | fork | `1890peachypeachy/DeepSeek-v4.1-Flash-DGX-Sparks` (upstream MiaAI-Lab) |
 
 **Restore = `spark-lane up dsv41-tp4`.** Park = `spark-lane down dsv41-tp4` (verifies it
