@@ -662,7 +662,7 @@ lane_label() {
     ergo-vllm)     echo "Ergo 1.1T EXL3 · K7 ring · 9.5 GiB FP8 KV · 4 Sparks · 262K · Hermes :8888 (exclusive)";;
     hy41-flash-tp2)  echo "Hy4.1-flash-NVFP4 (TP2 Co-Tenant) · SGLang TP2 (spark3+4) + GB10 ATS NVMe-mmap Engram + SM121 Split-K sparse MLA + DFly2.1 · 592K live BF16 KV · co-runs with studio-12 on spark1+2";;
     hy41-flash)      echo "Hy4.1-flash-NVFP4 (Tencent/RadixArk) · SGLang TP4 + SM121 Split-K Triton sparse MLA + Full CG + DFly2.1 + Dual-Rail RoCE · 701K live BF16 KV (1M ctx), 32 seqs · Hermes :8888 (exclusive)";;
-    nemochonk-fitq)  echo "NemoChonk Flash 422B FITQ-2 3.5bpw · MiaAI-Lab NemoChonk-Engine TP4 (RoCE prio3 TC=106, MTP=3, 1M ctx, 5.96M KV) · Spark3 relay :8888 (spark-local)" ;;
+    nemochonk-fitq)  echo "NemoChonk Flash 422B FITQ-2 3.5bpw · MiaAI-Lab NemoChonk-Engine TP4 (spark3 unified head, 8 slots, RoCE prio3 TC=106, MTP=3, 1M ctx) · :8888 (spark-local)" ;;
     ling33-tp4) echo "Ling 3.3 Flash NVFP4 TP4 262K B12x+CSA Humming + DSpark (orig5b12x), Spark3 Tailscale 8888" ;;
     glm54-vllm)      echo "GLM-5.4-MXFP4-FP8 (RadixArk) · vLLM TP4 + SM120 sparse-bank + Full CG + DFlash2 k=3 + Dual-Rail RoCE + NVMe SSD KV offload · ctx 120K (+SSD), 8 seqs · Hermes :8888 (exclusive)";;
     nemochonk-flash) echo "Mistral 5 Flash (NemoChonk 422B-A24B Pruned) · vLLM TP4 Turbo v4 (TTGAI dead-neuron pruned + NVFP4 + Humming MoE overlap + fused MTP d332 + 1-shot RoCE AR/AG + TC=106) · ctx 1M, 32 seqs · Hermes :8888 (exclusive)";;
@@ -3330,7 +3330,7 @@ case "$ACT" in
       ergo-vllm) echo "${B}ergo-vllm head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} spark-ergo-r0 2>&1"; exit 0 ;;
       hy41-flash-tp2) echo "${B}hy41-flash-tp2 head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} hy41-sglang-tp2 2>&1"; exit 0 ;;
       hy41-flash) echo "${B}hy41-flash head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} hy41-sglang 2>&1"; exit 0 ;;
-      nemochonk-fitq) echo "${B}nemochonk-fitq head log on spark1${N} (tail ${TAIL:-40})"; sshx spark1 "docker logs --tail ${TAIL:-40} nemochonk-flash-tp4 2>&1"; exit 0 ;;
+      nemochonk-fitq) echo "${B}nemochonk-fitq head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} nemochonk-flash-tp4 2>&1"; exit 0 ;;
       ling33-tp4) echo "${B}ling33-tp4 head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} ling33-tp4 2>&1"; exit 0 ;;
       glm54-vllm) echo "${B}glm54-vllm head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "docker logs --tail ${TAIL:-40} glm54-vllm-tp4 2>&1"; exit 0 ;;
       nemochonk-flash) echo "${B}nemochonk-flash head log on spark3${N} (tail ${TAIL:-40})"; sshx spark3 "tail -n ${TAIL:-40} ~/.cache/nemochonk-flash/logs/flash-r0-latest.log 2>&1"; exit 0 ;;

@@ -22,6 +22,10 @@ verify)
     -H "Content-Type: application/json" \
     -d '{"model":"spark-local","messages":[{"role":"user","content":"Reply with just OK"}],"max_tokens":64,"temperature":0}' \
     | python3 -c 'import json,sys; d=json.load(sys.stdin); c=(d["choices"][0]["message"].get("content") or ""); print("canary:", repr(c[:80])); assert "OK" in c or len(c) > 0'
+  curl -fsS --max-time 60 "$ENDPOINT/v1/chat/completions" \
+    -H "Content-Type: application/json" \
+    -d '{"model":"spark-local","stream":true,"max_tokens":64,"temperature":0,"messages":[{"role":"user","content":"Call ping."}],"tools":[{"type":"function","function":{"name":"ping","description":"ping","parameters":{"type":"object","properties":{}}}}]}' \
+    | grep -q '^data: ' && echo "tool_stream_canary: OK"
   ;;
 up)
   echo "Checking spark3 unified head & FITQ-2 assets"
@@ -30,6 +34,7 @@ up)
     test -s ~/nemochonk-prod/tune.env
     grep -q "^NC_QUANT=fitq$" ~/nemochonk-prod/tune.env
     test -x ~/NemoChonk-Engine/build/nemochonk_engine
+    ~/NemoChonk-Engine/.venv/bin/python -c "import mistral_common"
     test -d ~/models/hf/NemoChonk-Flash-422B-A24B-Preview-FITQ2-3.5bpw
     test -s ~/nemochonk/relay.py
     test -s ~/nemochonk/relay_responses.py
