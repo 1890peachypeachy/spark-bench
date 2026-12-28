@@ -200,6 +200,7 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
         conn = None
         done, gone, slot = threading.Event(), threading.Event(), False
+        req_model, reply_model = None, None
         try:
             up, model = upstream()
             if not up:
@@ -208,10 +209,12 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and self.path.split("?")[0] in CHATS:
                 try:
                     body = json.loads(raw)
+                    req_model = body.get("model")
                     if bridge:
                         body = responses.chat_request(body)
                     stream = bool(body.get("stream"))
                     body, unfence = adapt(body, model)
+                    reply_model = "spark-local" if req_model == "spark-local" else model
                     raw = json.dumps(body).encode()
                 except (ValueError, AttributeError, TypeError, KeyError):
                     status = 400
@@ -239,12 +242,20 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 if bridge and status == 200:
                     try:
-                        data = json.dumps(responses.convert([json.loads(data)], model)).encode()
+                        data = json.dumps(responses.convert([json.loads(data)], reply_model or model)).encode()
                     except (ValueError, TypeError, KeyError):
                         status = 502
                         return self.fail(status, "invalid upstream completion")
                 if unfence and status == 200:
                     data = unfence_reply(data)
+                if status == 200 and req_model == "spark-local":
+                    try:
+                        obj = json.loads(data)
+                        if isinstance(obj, dict) and "model" in obj:
+                            obj["model"] = "spark-local"
+                            data = json.dumps(obj).encode()
+                    except ValueError:
+                        pass
                 return self.reply(status, data, ctype)
             self.send_response(status)
             self.send_header("Content-Type", ctype)
@@ -256,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(f"event: {evt['type']}\ndata: {json.dumps(evt)}\n\n".encode())
                     self.wfile.flush()
                 try:
-                    responses.convert(responses.chunks(r), model, emit)
+                    responses.convert(responses.chunks(r), reply_model or model, emit)
                 except (ValueError, TypeError, KeyError):
                     status = 502
                     emit(dict(type="error", code="server_error", message="invalid upstream stream"))
