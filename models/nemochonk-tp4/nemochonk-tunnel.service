@@ -1,0 +1,10 @@
+[Unit]
+Description=Make the NemoChonk API (spark1 loopback) reachable on spark3 loopback :18890
+
+[Service]
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -R 127.0.0.1:18890:127.0.0.1:8890 spark3@10.73.0.3
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

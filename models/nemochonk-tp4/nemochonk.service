@@ -1,0 +1,16 @@
+[Unit]
+Description=NemoChonk lossless TP=4 with watchdog
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Environment="H2H_LING=spark3@10.73.0.3 local spark2@10.73.0.2 spark4@10.73.0.4"
+EnvironmentFile=-%h/nemochonk-prod/tune.env
+ExecStart=/usr/bin/python3 -B -u %h/nemochonk-prod/serve.py
+KillMode=mixed
+TimeoutStopSec=600
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target

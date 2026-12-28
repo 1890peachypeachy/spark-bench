@@ -1,0 +1,12 @@
+[Unit]
+Description=Agents' local model endpoint: relay to NemoChonk, falling back to Ling
+
+[Service]
+Environment=RELAY_BIND=100.99.120.29:8888
+ExecStart=/usr/bin/python3 -B -u %h/nemochonk/relay.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
